@@ -278,14 +278,38 @@ export default function App() {
         initialPrefs={state.user.preferences}
         onThemePreview={applyTheme}
         onComplete={async (payload) => {
-          const r = await fetch('/api/user/onboarding', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
+          const themeChoice = (payload as any).theme || 'light';
+          applyTheme(themeChoice);
+
+          // Optimistically update state immediately so user enters BIBLETRON without delay
+          setState((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              user: {
+                ...prev.user,
+                displayName: payload.displayName || prev.user.displayName,
+                email: payload.email || prev.user.email,
+                onboarded: true,
+                preferences: {
+                  ...prev.user.preferences,
+                  ...payload,
+                  theme: themeChoice,
+                },
+              },
+            };
           });
-          const data = await safeParseResponseJson(r);
-          applyTheme(data.user.preferences.theme);
-          setState((prev) => (prev ? { ...prev, user: data.user } : prev));
+
+          // Sync with backend in background
+          try {
+            await fetch('/api/user/onboarding', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+          } catch {
+            // ignore background sync error
+          }
         }}
       />
     );
