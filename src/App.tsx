@@ -561,8 +561,7 @@ export default function App() {
 
         {(activeModule === 'journal' ||
           activeModule === 'profile' ||
-          activeModule === 'settings' ||
-          activeModule === 'admin') && (
+          activeModule === 'settings') && (
           <JournalFellowshipProfileAdmin
             mode={activeModule}
             state={state}
@@ -589,9 +588,6 @@ export default function App() {
           <div className="flex items-center gap-5">
             <button type="button" onClick={() => setActiveModule('settings')} className="hover:underline cursor-pointer">
               Privacy & Settings
-            </button>
-            <button type="button" onClick={() => setActiveModule('admin')} className="hover:underline cursor-pointer">
-              Admin Workspace
             </button>
           </div>
         </div>

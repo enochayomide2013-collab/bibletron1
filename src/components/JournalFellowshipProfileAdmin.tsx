@@ -18,7 +18,7 @@ import {
 } from '../types/bibletron.ts';
 
 interface JournalFellowshipProfileAdminProps {
-  mode: 'journal' | 'profile' | 'settings' | 'admin';
+  mode: 'journal' | 'profile' | 'settings';
   state: AppStatePayload;
   draftJournalVerse?: {
     title: string;
@@ -53,11 +53,6 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
   const [jSearch, setJSearch] = useState('');
   const [jAttached, setJAttached] = useState<JournalEntry['attachedVerse'] | undefined>(undefined);
 
-  // Settings / Admin state
-  const [adminOverview, setAdminOverview] = useState<{
-    stats: Record<string, number>;
-    auditLogs: { id: string; actor: string; action: string; module: string; timestamp: string }[];
-  } | null>(null);
   const [displayNameEdit, setDisplayNameEdit] = useState(state.user.displayName);
 
   useEffect(() => {
@@ -76,15 +71,6 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
       onClearDraftJournal();
     }
   }, [draftJournalVerse, onClearDraftJournal]);
-
-  useEffect(() => {
-    if (mode === 'admin') {
-      fetch('/api/admin/overview')
-        .then((r) => safeParseResponseJson(r))
-        .then((d) => setAdminOverview(d))
-        .catch(() => {});
-    }
-  }, [mode]);
 
   if (mode === 'journal') {
     const filtered = state.journalEntries.filter(
@@ -419,55 +405,5 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
     );
   }
 
-  // Admin Control Panel
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#D5AD59]">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Admin Control Panel · Role: {state.user.role}</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-bold text-[#103B2D] dark:text-[#F6F1E6]">
-            Ecosystem Governance & Audit Logs
-          </h1>
-        </div>
-      </div>
-
-      {adminOverview && (
-        <>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {Object.entries(adminOverview.stats).map(([key, val]) => (
-              <div
-                key={key}
-                className="rounded-xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-4"
-              >
-                <div className="text-xs text-[#4C5B53] dark:text-[#B8C8BE] capitalize">
-                  {key.replace(/([A-Z])/g, ' $1')}
-                </div>
-                <div className="mt-1 text-2xl font-bold font-mono-num">{val}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="rounded-2xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 space-y-4">
-            <h2 className="text-lg font-bold">Recent Administrative & Moderation Audit Logs</h2>
-            <div className="divide-y divide-[#103B2D]/10 dark:divide-[#D5AD59]/15 text-xs">
-              {adminOverview.auditLogs.map((log) => (
-                <div key={log.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span className="font-bold">{log.module}</span> — {log.action}{' '}
-                    <span className="text-[#4C5B53] dark:text-[#B8C8BE]">({log.actor})</span>
-                  </div>
-                  <span className="font-mono-num text-[#4C5B53] dark:text-[#B8C8BE]">
-                    {new Date(log.timestamp).toLocaleString()}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
+  return null;
 };

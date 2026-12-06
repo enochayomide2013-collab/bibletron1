@@ -21,7 +21,6 @@ const STUDIO_MODULES: { id: AppModule; label: string }[] = [
   { id: 'meditation', label: 'Meditation' },
   { id: 'journal', label: 'Journal' },
   { id: 'settings', label: 'Settings' },
-  { id: 'admin', label: 'Admin' },
 ];
 
 export const TopNav: React.FC<TopNavProps> = ({
@@ -43,7 +42,6 @@ export const TopNav: React.FC<TopNavProps> = ({
     'journal',
     'profile',
     'settings',
-    'admin',
   ].includes(activeModule);
 
   return (

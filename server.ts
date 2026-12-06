@@ -676,12 +676,22 @@ async function startServer() {
 
   // User onboarding & preferences
   app.post('/api/user/onboarding', (req: Request, res: Response) => {
-    const { displayName, email, isGuest, translation, readingLevel, interests, theme, fontSize, dailyReminder, reminderTime } = req.body ?? {};
+    const body = req.body ?? {};
+    const prefs = body.preferences ?? {};
+    const displayName = body.displayName || prefs.displayName;
+    const email = body.email || prefs.email;
+    const theme = body.theme || prefs.theme;
+    const readingLevel = body.readingLevel || prefs.readingLevel;
+    const translation = body.translation || prefs.translation;
+    const interests = body.interests || prefs.interests;
+    const fontSize = body.fontSize ?? prefs.fontSize;
+    const dailyReminder = body.dailyReminder ?? prefs.dailyReminder;
+    const reminderTime = body.reminderTime || prefs.reminderTime;
+
     store.user = {
       ...store.user,
       displayName: typeof displayName === 'string' && displayName.trim() ? displayName.trim() : store.user.displayName,
       email: typeof email === 'string' && email.trim() ? email.trim() : store.user.email,
-      isGuest: typeof isGuest === 'boolean' ? isGuest : store.user.isGuest,
       onboarded: true,
       preferences: {
         ...store.user.preferences,

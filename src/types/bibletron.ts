@@ -18,8 +18,7 @@ export type AppModule =
   | 'journal'
   | 'fellowship'
   | 'profile'
-  | 'settings'
-  | 'admin';
+  | 'settings';
 
 export type GameTemplate =
   | 'Adventure'
