@@ -83,10 +83,10 @@ export default function App() {
     const fallback: AppStatePayload = {
       user: {
         id: 'local_reader_01',
-        displayName: 'Scholar',
-        email: 'reader@bibletron.app',
+        displayName: '',
+        email: '',
         isGuest: true,
-        onboarded: true,
+        onboarded: false,
         role: 'Super Administrator',
         preferences: {
           translation: 'KJV',
