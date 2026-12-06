@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall.ts';
+import { exportFullBibletronBundle } from '../utils/offlineLibrary.ts';
 
 export const PWAInstallButton: React.FC = () => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
@@ -11,6 +12,9 @@ export const PWAInstallButton: React.FC = () => {
   }
 
   const handleClick = async () => {
+    // Trigger download of the full offline BIBLETRON app bundle onto device
+    exportFullBibletronBundle();
+
     if (isInstallable) {
       const accepted = await install();
       if (!accepted) {

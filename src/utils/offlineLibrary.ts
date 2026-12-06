@@ -1745,3 +1745,39 @@ export function runLocalOfflineAI(params: {
 
   return { conversation: conv, message: assistantMsg };
 }
+
+export function exportFullBibletronBundle(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const bundle = {
+      app: 'BIBLETRON',
+      tagline: 'Discover. Understand. Grow.',
+      version: '2.5.0',
+      exportedAt: new Date().toISOString(),
+      bibleBooks: BIBLE_BOOKS,
+      bibleWorldLocations: BIBLE_WORLD_LOCATIONS,
+      biblicalCharacters: BIBLICAL_CHARACTERS,
+      biblicalEvents: BIBLICAL_EVENTS,
+      discoveryMissions: DISCOVERY_MISSIONS,
+      timelinePeriods: TIMELINE_PERIODS,
+      quizQuestions: QUIZ_QUESTION_BANK,
+      academyCourses: ACADEMY_COURSES,
+      downloadedChapters: listDownloadedChapters('KJV'),
+      offlineInstructions: 'This file contains the full offline BIBLETRON app bundle including all scripture books, Bible World interactive index, characters, events, missions, timeline periods, quiz questions, academy courses, and offline local AI corpus.',
+    };
+
+    const jsonStr = JSON.stringify(bundle, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bibletron-full-app-bundle-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch {
+    // ignore export error
+  }
+}
+
