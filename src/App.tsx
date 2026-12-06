@@ -65,15 +65,106 @@ export default function App() {
     try {
       const r = await fetch('/api/state');
       const data = await safeParseResponseJson<AppStatePayload>(r);
-      setState(data);
-      setReaderTarget({
-        bookId: data.user.lastRead.bookId || 'JHN',
-        chapter: data.user.lastRead.chapter || 3,
-      });
-      applyTheme(data.user.preferences.theme);
-    } finally {
-      setLoading(false);
+      if (data && data.user) {
+        setState(data);
+        setReaderTarget({
+          bookId: data.user.lastRead.bookId || 'JHN',
+          chapter: data.user.lastRead.chapter || 3,
+        });
+        applyTheme(data.user.preferences.theme);
+        return;
+      }
+    } catch {
+      // ignore network error, fallback below
     }
+
+    // Default fallback state so app opens immediately
+    const fallback: AppStatePayload = {
+      user: {
+        id: 'local_reader_01',
+        displayName: 'Scholar',
+        email: 'reader@bibletron.app',
+        isGuest: true,
+        onboarded: true,
+        role: 'Super Administrator',
+        preferences: {
+          translation: 'KJV',
+          theme: 'light',
+          fontSize: 19,
+          readingLevel: 'intermediate',
+          interests: ['Bible study', 'Bible history', 'Daily devotion'],
+          dailyReminder: true,
+          reminderTime: '07:30',
+          reducedMotion: false,
+        },
+        statistics: {
+          chaptersCompleted: 3,
+          booksStarted: 3,
+          quizPoints: 0,
+          currentStreak: 1,
+          gamesCompleted: 0,
+          meditationMinutes: 10,
+        },
+        lastRead: {
+          bookId: 'JHN',
+          chapter: 3,
+          verse: 16,
+        },
+      },
+      completedChapters: ['GEN:1', 'PSA:23', 'JHN:1'],
+      bookmarks: [],
+      highlights: [],
+      journalEntries: [],
+      savedPrayers: [],
+      meditationHistory: [],
+      quizHistory: [],
+      gameProgress: {},
+      completedLessons: [],
+      completedMissions: [],
+      conversations: [],
+      fellowshipRooms: [],
+      bc: {
+        profile: {
+          userId: 'local_reader_01',
+          displayName: 'Scholar',
+          bio: 'Exploring the Bible and studying Scripture together.',
+          ageGroup: 'adult',
+          isPrivateProfile: false,
+          allowMessagesFrom: 'everyone',
+          showActivityStatus: true,
+          guidelinesAccepted: true,
+          interests: ['Bible study'],
+          followedTopics: ['Bible study'],
+          visibleCommunities: [],
+          followingIds: [],
+          followersCount: 0,
+          blockedUserIds: [],
+          mutedConversationIds: [],
+        },
+        conversations: [],
+        groups: [],
+        posts: [],
+        calls: [],
+        events: [],
+        notifications: [],
+        notificationPrefs: {
+          messages: true,
+          groups: true,
+          replies: true,
+          events: true,
+          calls: true,
+          community: true,
+          quietHoursEnabled: false,
+          quietStart: '22:00',
+          quietEnd: '07:00',
+          muteAll: false,
+        },
+        reports: [],
+      },
+    };
+    setState(fallback);
+    setReaderTarget({ bookId: 'JHN', chapter: 3 });
+    applyTheme('light');
   }, [applyTheme]);
 
   useEffect(() => {

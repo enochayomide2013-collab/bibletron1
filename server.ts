@@ -634,23 +634,44 @@ async function startServer() {
 
   // Full App State Hydration
   app.get('/api/state', (_req: Request, res: Response) => {
-    const payload: AppStatePayload = {
-      user: store.user,
-      completedChapters: store.completedChapters,
-      bookmarks: store.bookmarks,
-      highlights: store.highlights,
-      journalEntries: store.journalEntries,
-      savedPrayers: store.savedPrayers,
-      meditationHistory: store.meditationHistory,
-      quizHistory: store.quizHistory,
-      gameProgress: store.gameProgress,
-      completedLessons: store.completedLessons,
-      completedMissions: store.completedMissions || [],
-      conversations: store.conversations,
-      fellowshipRooms: store.fellowshipRooms,
-      bc: store.bc,
-    };
-    res.json(payload);
+    try {
+      const payload: AppStatePayload = {
+        user: store.user,
+        completedChapters: store.completedChapters,
+        bookmarks: store.bookmarks,
+        highlights: store.highlights,
+        journalEntries: store.journalEntries,
+        savedPrayers: store.savedPrayers,
+        meditationHistory: store.meditationHistory,
+        quizHistory: store.quizHistory,
+        gameProgress: store.gameProgress,
+        completedLessons: store.completedLessons,
+        completedMissions: store.completedMissions || [],
+        conversations: store.conversations,
+        fellowshipRooms: store.fellowshipRooms,
+        bc: store.bc,
+      };
+      res.json(payload);
+    } catch (err) {
+      console.error('Error in /api/state:', err);
+      const fresh = createInitialStore();
+      res.json({
+        user: fresh.user,
+        completedChapters: fresh.completedChapters,
+        bookmarks: fresh.bookmarks,
+        highlights: fresh.highlights,
+        journalEntries: fresh.journalEntries,
+        savedPrayers: fresh.savedPrayers,
+        meditationHistory: fresh.meditationHistory,
+        quizHistory: fresh.quizHistory,
+        gameProgress: fresh.gameProgress,
+        completedLessons: fresh.completedLessons,
+        completedMissions: fresh.completedMissions,
+        conversations: fresh.conversations,
+        fellowshipRooms: fresh.fellowshipRooms,
+        bc: fresh.bc,
+      });
+    }
   });
 
   // User onboarding & preferences
