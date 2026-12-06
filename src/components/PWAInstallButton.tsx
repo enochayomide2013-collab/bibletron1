@@ -3,17 +3,15 @@ import { Download } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall.ts';
 
 export const PWAInstallButton: React.FC = () => {
-  const { isInstallable, isInstalled, install } = usePWAInstall();
+  const { isInstalled, install } = usePWAInstall();
 
   if (isInstalled) {
     return null;
   }
 
   const handleClick = async () => {
-    try {
-      await install();
-    } catch {
-      // If install prompt is not available in current frame, suggest opening in standalone tab
+    const success = await install();
+    if (!success) {
       if (typeof window !== 'undefined') {
         window.open(window.location.href, '_blank');
       }
