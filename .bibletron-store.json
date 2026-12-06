@@ -1,0 +1,1204 @@
+{
+  "user": {
+    "id": "local_reader_01",
+    "displayName": "Guest Reader",
+    "email": "guest@bibletron.app",
+    "isGuest": true,
+    "onboarded": true,
+    "role": "Super Administrator",
+    "preferences": {
+      "translation": "KJV",
+      "theme": "light",
+      "fontSize": 19,
+      "readingLevel": "intermediate",
+      "interests": [
+        "Bible study",
+        "Bible history",
+        "Daily devotion"
+      ],
+      "dailyReminder": true,
+      "reminderTime": "07:30",
+      "reducedMotion": false
+    },
+    "statistics": {
+      "chaptersCompleted": 3,
+      "booksStarted": 3,
+      "quizPoints": 0,
+      "currentStreak": 1,
+      "gamesCompleted": 0,
+      "meditationMinutes": 10
+    },
+    "lastRead": {
+      "bookId": "JHN",
+      "chapter": 3
+    }
+  },
+  "completedChapters": [
+    "GEN:1",
+    "PSA:23",
+    "JHN:1"
+  ],
+  "bookmarks": [
+    {
+      "id": "bm_init_1",
+      "bookId": "JHN",
+      "bookName": "John",
+      "chapter": 3,
+      "verse": 16,
+      "reference": "John 3:16",
+      "text": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+      "createdAt": "2026-12-06T14:39:25.430Z"
+    }
+  ],
+  "highlights": [
+    {
+      "id": "hl_init_1",
+      "bookId": "PSA",
+      "chapter": 23,
+      "verse": 1,
+      "color": "gold",
+      "createdAt": "2026-12-06T14:39:25.430Z"
+    }
+  ],
+  "journalEntries": [
+    {
+      "id": "jrn_init_1",
+      "title": "Reflection on Shepherd Imagery in Psalm 23",
+      "content": "Notice how Psalm 23 shifts from speaking about God in the third person (\"He leads me\") to speaking directly to God in verse 4 (\"for You are with me\"). Even in dark valleys, presence replaces fear.",
+      "attachedVerse": {
+        "reference": "Psalm 23:4",
+        "text": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+        "bookId": "PSA",
+        "chapter": 23,
+        "verse": 4
+      },
+      "tags": [
+        "Psalms",
+        "Comfort",
+        "Devotion"
+      ],
+      "entryType": "Reflection",
+      "isPrivate": true,
+      "createdAt": "2026-12-06T14:39:25.430Z",
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    }
+  ],
+  "savedPrayers": [],
+  "meditationHistory": [
+    {
+      "id": "med_init_1",
+      "mode": "Stillness",
+      "scriptureRef": "Psalm 23:1–3",
+      "durationMinutes": 10,
+      "ambience": "Quiet Sanctuary",
+      "takeaway": "Practiced slowing down before beginning morning study.",
+      "completedAt": "2026-12-06T14:39:25.430Z"
+    }
+  ],
+  "quizHistory": [],
+  "gameProgress": {
+    "gen_creation": {
+      "gameId": "gen_creation",
+      "bookId": "GEN",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "exo_escape": {
+      "gameId": "exo_escape",
+      "bookId": "EXO",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "lev_sanctuary": {
+      "gameId": "lev_sanctuary",
+      "bookId": "LEV",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "num_wilderness": {
+      "gameId": "num_wilderness",
+      "bookId": "NUM",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "deu_covenant": {
+      "gameId": "deu_covenant",
+      "bookId": "DEU",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "jos_jordan": {
+      "gameId": "jos_jordan",
+      "bookId": "JOS",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "jdg_deliverers": {
+      "gameId": "jdg_deliverers",
+      "bookId": "JDG",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "rut_gleaners": {
+      "gameId": "rut_gleaners",
+      "bookId": "RUT",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "1sa_shepherd": {
+      "gameId": "1sa_shepherd",
+      "bookId": "1SA",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "2sa_zion": {
+      "gameId": "2sa_zion",
+      "bookId": "2SA",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "1ki_temple": {
+      "gameId": "1ki_temple",
+      "bookId": "1KI",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "2ki_scroll": {
+      "gameId": "2ki_scroll",
+      "bookId": "2KI",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "1ch_lineage": {
+      "gameId": "1ch_lineage",
+      "bookId": "1CH",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "2ch_renewal": {
+      "gameId": "2ch_renewal",
+      "bookId": "2CH",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "ezr_rebuild": {
+      "gameId": "ezr_rebuild",
+      "bookId": "EZR",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "neh_walls": {
+      "gameId": "neh_walls",
+      "bookId": "NEH",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "est_susa": {
+      "gameId": "est_susa",
+      "bookId": "EST",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "job_whirlwind": {
+      "gameId": "job_whirlwind",
+      "bookId": "JOB",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "psa_ascent": {
+      "gameId": "psa_ascent",
+      "bookId": "PSA",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "pro_wisdom": {
+      "gameId": "pro_wisdom",
+      "bookId": "PRO",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "ecc_seasons": {
+      "gameId": "ecc_seasons",
+      "bookId": "ECC",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "sng_garden": {
+      "gameId": "sng_garden",
+      "bookId": "SNG",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "isa_vision": {
+      "gameId": "isa_vision",
+      "bookId": "ISA",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "jer_scroll": {
+      "gameId": "jer_scroll",
+      "bookId": "JER",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "lam_acrostic": {
+      "gameId": "lam_acrostic",
+      "bookId": "LAM",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "ezk_visions": {
+      "gameId": "ezk_visions",
+      "bookId": "EZK",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "dan_babylon": {
+      "gameId": "dan_babylon",
+      "bookId": "DAN",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "hos_covenant": {
+      "gameId": "hos_covenant",
+      "bookId": "HOS",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "jol_spirit": {
+      "gameId": "jol_spirit",
+      "bookId": "JOL",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "amo_plumbline": {
+      "gameId": "amo_plumbline",
+      "bookId": "AMO",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "oba_heights": {
+      "gameId": "oba_heights",
+      "bookId": "OBA",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "jon_voyage": {
+      "gameId": "jon_voyage",
+      "bookId": "JON",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "mic_compass": {
+      "gameId": "mic_compass",
+      "bookId": "MIC",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "nam_refuge": {
+      "gameId": "nam_refuge",
+      "bookId": "NAM",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "hab_watchtower": {
+      "gameId": "hab_watchtower",
+      "bookId": "HAB",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "zep_remnant": {
+      "gameId": "zep_remnant",
+      "bookId": "ZEP",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "hag_priorities": {
+      "gameId": "hag_priorities",
+      "bookId": "HAG",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "zec_visions": {
+      "gameId": "zec_visions",
+      "bookId": "ZEC",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "mal_messenger": {
+      "gameId": "mal_messenger",
+      "bookId": "MAL",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "mat_kingdom": {
+      "gameId": "mat_kingdom",
+      "bookId": "MAT",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "mrk_servant": {
+      "gameId": "mrk_servant",
+      "bookId": "MRK",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "luk_parables": {
+      "gameId": "luk_parables",
+      "bookId": "LUK",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "jhn_signs": {
+      "gameId": "jhn_signs",
+      "bookId": "JHN",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "act_voyages": {
+      "gameId": "act_voyages",
+      "bookId": "ACT",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "rom_grace": {
+      "gameId": "rom_grace",
+      "bookId": "ROM",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "1co_love": {
+      "gameId": "1co_love",
+      "bookId": "1CO",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "2co_vessels": {
+      "gameId": "2co_vessels",
+      "bookId": "2CO",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "gal_fruit": {
+      "gameId": "gal_fruit",
+      "bookId": "GAL",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "eph_armor": {
+      "gameId": "eph_armor",
+      "bookId": "EPH",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "php_joy": {
+      "gameId": "php_joy",
+      "bookId": "PHP",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "col_fullness": {
+      "gameId": "col_fullness",
+      "bookId": "COL",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "1th_hope": {
+      "gameId": "1th_hope",
+      "bookId": "1TH",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "2th_steadfast": {
+      "gameId": "2th_steadfast",
+      "bookId": "2TH",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "1ti_shepherd": {
+      "gameId": "1ti_shepherd",
+      "bookId": "1TI",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "2ti_torch": {
+      "gameId": "2ti_torch",
+      "bookId": "2TI",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "tit_crete": {
+      "gameId": "tit_crete",
+      "bookId": "TIT",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "phm_brother": {
+      "gameId": "phm_brother",
+      "bookId": "PHM",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "heb_faith": {
+      "gameId": "heb_faith",
+      "bookId": "HEB",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "jas_action": {
+      "gameId": "jas_action",
+      "bookId": "JAS",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "1pe_stones": {
+      "gameId": "1pe_stones",
+      "bookId": "1PE",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "2pe_virtue": {
+      "gameId": "2pe_virtue",
+      "bookId": "2PE",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "1jn_light": {
+      "gameId": "1jn_light",
+      "bookId": "1JN",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "2jn_truth": {
+      "gameId": "2jn_truth",
+      "bookId": "2JN",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "3jn_hospitality": {
+      "gameId": "3jn_hospitality",
+      "bookId": "3JN",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "jud_doxology": {
+      "gameId": "jud_doxology",
+      "bookId": "JUD",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    },
+    "rev_jerusalem": {
+      "gameId": "rev_jerusalem",
+      "bookId": "REV",
+      "unlocked": true,
+      "completed": false,
+      "highestScore": 0,
+      "xpEarned": 0,
+      "masteryLevel": 0,
+      "updatedAt": "2026-12-06T14:39:25.430Z"
+    }
+  },
+  "completedLessons": [],
+  "conversations": [
+    {
+      "id": "conv_1796569894861",
+      "title": "EXPLAIN 2N JOHN",
+      "messages": [
+        {
+          "id": "msg_1796569894861_u",
+          "role": "user",
+          "mode": "Explain",
+          "content": "EXPLAIN 2N JOHN",
+          "references": [],
+          "followUpQuestions": [],
+          "createdAt": "2026-12-06T15:11:34.861Z"
+        },
+        {
+          "id": "msg_1796569894861_a",
+          "role": "assistant",
+          "mode": "Explain",
+          "engineMode": "online",
+          "engineLabel": "Online Mode · Full AI (Cloud)",
+          "content": "2 John is a brief, one-chapter New Testament letter written by 'the elder' (traditionally identified as the Apostle John) to 'the elect lady and her children.' Its main message is a call for believers to walk in both truth and love, while staying vigilant against false teachers who deny that Jesus Christ came in the flesh.",
+          "sections": {
+            "title": "The Second Epistle of John (2 John)",
+            "simpleExplanation": "2 John is a brief, one-chapter New Testament letter written by 'the elder' (traditionally identified as the Apostle John) to 'the elect lady and her children.' Its main message is a call for believers to walk in both truth and love, while staying vigilant against false teachers who deny that Jesus Christ came in the flesh.",
+            "context": "Written in the late first century (often dated around 85–95 AD), 2 John addresses early Christian communities facing emerging false teachings—likely early forms of Docetism—that denied the physical humanity of Jesus. In the King James Version, the letter opens with a greeting from 'the elder unto the elect lady and her children' (2 John 1:1), though the exact identity of the recipient is uncertain.",
+            "deeperUnderstanding": "The letter weaves together two essential themes: truth and love. The elder rejoices to see believers 'walking in truth' (2 John 1:4) and reminds them of the commandment from the beginning that we 'love one another' (2 John 1:5). However, biblical love is not separated from sound doctrine. The author warns that 'many deceivers are entered into the world, who confess not that Jesus Christ is come in the flesh' (2 John 1:7). To protect the church, believers are instructed not to welcome these false teachers into their homes or 'bid him God speed' (2 John 1:10), which in the ancient world meant offering hospitality and endorsement to traveling teachers.",
+            "realLifeApplication": "2 John challenges believers to balance compassion with discernment. Practicing Christian love means caring for others genuinely, while also remaining anchored in the core truths of the gospel and being careful not to endorse teachings that distort who Jesus is.",
+            "perspectivesNote": "Christian scholars hold differing views on whether 'the elect lady' refers to an individual Christian woman or is a symbolic reference to a local church, as well as whether 'the elder' is the Apostle John or another prominent leader in the Johannine community."
+          },
+          "references": [
+            {
+              "bookId": "2JN",
+              "bookName": "2 John",
+              "chapter": 1,
+              "verseStart": 1,
+              "label": "2 John 1:1"
+            },
+            {
+              "bookId": "2JN",
+              "bookName": "2 John",
+              "chapter": 1,
+              "verseStart": 4,
+              "label": "2 John 1:4"
+            },
+            {
+              "bookId": "2JN",
+              "bookName": "2 John",
+              "chapter": 1,
+              "verseStart": 5,
+              "label": "2 John 1:5"
+            },
+            {
+              "bookId": "2JN",
+              "bookName": "2 John",
+              "chapter": 1,
+              "verseStart": 7,
+              "label": "2 John 1:7"
+            },
+            {
+              "bookId": "2JN",
+              "bookName": "2 John",
+              "chapter": 1,
+              "verseStart": 10,
+              "label": "2 John 1:10"
+            }
+          ],
+          "followUpQuestions": [
+            "Who was 'the elect lady' mentioned in 2 John 1:1?",
+            "How do 1 John, 2 John, and 3 John connect to each other?",
+            "What does it mean to 'walk in truth' in everyday life?"
+          ],
+          "createdAt": "2026-12-06T15:11:34.861Z"
+        }
+      ],
+      "updatedAt": "2026-12-06T15:11:34.861Z"
+    },
+    {
+      "id": "conv_1796569748380",
+      "title": "HELLO",
+      "messages": [
+        {
+          "id": "msg_1796569748380_u",
+          "role": "user",
+          "mode": "Explain",
+          "content": "HELLO",
+          "references": [],
+          "followUpQuestions": [],
+          "createdAt": "2026-12-06T15:09:08.380Z"
+        },
+        {
+          "id": "msg_1796569748380_a",
+          "role": "assistant",
+          "mode": "Explain",
+          "engineMode": "online",
+          "engineLabel": "Online Mode · Full AI (Cloud)",
+          "content": "Hello! I am BIBLETRON AI, your biblical study companion. In Explain mode, I can help you explore any passage, theme, or question from the 66-book Bible using the King James Version (KJV) at an intermediate study level.",
+          "sections": {
+            "title": "Welcome to BIBLETRON AI",
+            "simpleExplanation": "Hello! I am BIBLETRON AI, your biblical study companion. In Explain mode, I can help you explore any passage, theme, or question from the 66-book Bible using the King James Version (KJV) at an intermediate study level.",
+            "context": "In Scripture, greetings often carry deep meaning—such as 'Grace be unto you, and peace' (a common apostolic greeting in the New Testament epistles) or 'Peace be with you.'",
+            "deeperUnderstanding": "Biblical study involves looking at the original historical setting, the literary genre, and how different Christian traditions interpret a passage. Whenever you ask about a verse or topic, I will break down the plain meaning, historical context, theological depth, and practical application.",
+            "realLifeApplication": "You can start by asking about a specific verse (like John 3:16 or Psalm 23:1), a biblical character, or a theological question you have been curious about.",
+            "perspectivesNote": "I aim to present verified Scripture clearly while respectfully noting where Christian traditions hold differing interpretations."
+          },
+          "references": [
+            {
+              "bookId": "ROM",
+              "bookName": "Romans",
+              "chapter": 1,
+              "verseStart": 7,
+              "label": "Romans 1:7"
+            },
+            {
+              "bookId": "2TI",
+              "bookName": "2 Timothy",
+              "chapter": 2,
+              "verseStart": 15,
+              "label": "2 Timothy 2:15"
+            }
+          ],
+          "followUpQuestions": [
+            "Would you like to explore a specific Bible verse or chapter?",
+            "Are you curious about the historical background of a particular book of the Bible?",
+            "Would you like to study a specific theme, such as grace, faith, or wisdom?"
+          ],
+          "createdAt": "2026-12-06T15:09:08.380Z"
+        }
+      ],
+      "updatedAt": "2026-12-06T15:09:08.380Z"
+    }
+  ],
+  "fellowshipRooms": [
+    {
+      "id": "room_john",
+      "name": "Gospel of John Reading Circle",
+      "topic": "Reading 1 chapter per week with historical & devotional notes",
+      "readingPlan": "21-Day Signs & Abiding Plan",
+      "groupScripture": {
+        "bookId": "JHN",
+        "bookName": "John",
+        "chapter": 3,
+        "verseStart": 16,
+        "label": "John 3:16"
+      },
+      "moderator": "Hannah O. (Community Moderator)",
+      "memberCount": 42,
+      "discussionQuestions": [
+        "Why do you think Nicodemus chose to visit Jesus at night in John 3?",
+        "How does \"believing\" in John mean active trust rather than mere intellectual agreement?"
+      ],
+      "posts": [
+        {
+          "id": "fp_1",
+          "authorName": "Hannah O.",
+          "authorRole": "Moderator",
+          "content": "Welcome to Week 3! Share one observation from John 3:1–21 that stood out to you as you read slowly.",
+          "scriptureRef": "John 3:16",
+          "createdAt": "2026-12-06T08:15:00Z"
+        },
+        {
+          "id": "fp_2",
+          "authorName": "Daniel M.",
+          "authorRole": "Member",
+          "content": "Reading verses 16 and 17 together helped me notice how Jesus emphasizes rescue over condemnation.",
+          "scriptureRef": "John 3:17",
+          "createdAt": "2026-12-06T09:05:00Z"
+        }
+      ]
+    },
+    {
+      "id": "room_wisdom",
+      "name": "Proverbs & Everyday Wisdom",
+      "topic": "Applying one proverb a day to speech, work, and peace",
+      "readingPlan": "31-Day Chapter-a-Day Proverbs Plan",
+      "groupScripture": {
+        "bookId": "PRO",
+        "bookName": "Proverbs",
+        "chapter": 3,
+        "verseStart": 5,
+        "verseEnd": 6,
+        "label": "Proverbs 3:5–6"
+      },
+      "moderator": "Samuel K. (Study Lead)",
+      "memberCount": 29,
+      "discussionQuestions": [
+        "Where do you find it hardest to \"lean not on your own understanding\" during busy weeks?"
+      ],
+      "posts": [
+        {
+          "id": "fp_3",
+          "authorName": "Samuel K.",
+          "authorRole": "Moderator",
+          "content": "Today we are reflecting on Proverbs 3:5–6 alongside James 1:5. Which verse gives you steadiness this morning?",
+          "scriptureRef": "Proverbs 3:5–6",
+          "createdAt": "2026-12-06T07:30:00Z"
+        }
+      ]
+    },
+    {
+      "id": "room_psalms",
+      "name": "Psalms of Comfort & Gratitude",
+      "topic": "Practicing honest prayer using the Psalms",
+      "readingPlan": "14-Day Shepherd & Refuge Journey",
+      "groupScripture": {
+        "bookId": "PSA",
+        "bookName": "Psalms",
+        "chapter": 23,
+        "verseStart": 1,
+        "verseEnd": 6,
+        "label": "Psalm 23"
+      },
+      "moderator": "Grace T. (Mentor)",
+      "memberCount": 36,
+      "discussionQuestions": [
+        "Which image in Psalm 23—green pastures, still waters, or the shepherd’s staff—resonates most today?"
+      ],
+      "posts": [
+        {
+          "id": "fp_4",
+          "authorName": "Grace T.",
+          "authorRole": "Moderator",
+          "content": "Notice the shift in Psalm 23:4 from talking ABOUT God (\"He leads me\") to talking TO God (\"You are with me\").",
+          "scriptureRef": "Psalm 23:4",
+          "createdAt": "2026-12-06T06:45:00Z"
+        }
+      ]
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "audit_1",
+      "actor": "System",
+      "action": "Published daily 20-question verified quiz bank",
+      "module": "Quiz Management",
+      "timestamp": "2026-12-06T14:39:25.430Z"
+    },
+    {
+      "id": "audit_2",
+      "actor": "System",
+      "action": "Initialized 66-book game registry and Bible library",
+      "module": "Bible Content",
+      "timestamp": "2026-12-06T14:39:25.430Z"
+    }
+  ],
+  "reports": [],
+  "completedMissions": [],
+  "bc": {
+    "profile": {
+      "userId": "local_reader_01",
+      "displayName": "Scholar",
+      "bio": "Exploring Scripture alongside daily study circles, Bible World timelines, and thoughtful community dialogue.",
+      "ageGroup": "adult",
+      "isPrivateProfile": false,
+      "allowMessagesFrom": "everyone",
+      "showActivityStatus": true,
+      "guidelinesAccepted": true,
+      "interests": [
+        "Bible study",
+        "Prayer and encouragement",
+        "Bible history"
+      ],
+      "followedTopics": [
+        "Bible study",
+        "Prayer and encouragement",
+        "Bible history"
+      ],
+      "visibleCommunities": [
+        "bc_grp_romans",
+        "bc_grp_prayer"
+      ],
+      "followingIds": [],
+      "followersCount": 0,
+      "blockedUserIds": [],
+      "mutedConversationIds": []
+    },
+    "conversations": [
+      {
+        "id": "bc_conv_1",
+        "type": "group_chat",
+        "title": "Community Chat",
+        "subtitle": "Open real-time chat — all messages are shared with everyone",
+        "participantIds": [],
+        "participantNames": [],
+        "muted": false,
+        "archived": false,
+        "updatedAt": "2026-12-06T15:12:33.896Z",
+        "messages": []
+      }
+    ],
+    "groups": [
+      {
+        "id": "bc_grp_romans",
+        "name": "Romans & Epistles Study Circle",
+        "description": "Chapter-by-chapter study through Paul’s letters with open questions, translation comparisons, and weekly live rooms.",
+        "category": "Bible study",
+        "language": "English",
+        "ageAppropriateness": "all",
+        "visibility": "public",
+        "ownerId": "local_reader_01",
+        "maxMembers": 150,
+        "requireApproval": false,
+        "allowFileSharing": true,
+        "inviteCode": "ROMANS-818",
+        "rules": [
+          "Keep discussion anchored in Scripture and respectful toward differing Christian traditions.",
+          "Clearly label personal interpretation vs. direct biblical text.",
+          "No spam, self-promotion, or unsolicited private messages."
+        ],
+        "pinnedAnnouncement": "Open study room for Romans — post a real message, Scripture card, or group poll.",
+        "readingPlanTitle": "14-Day Romans Study Plan",
+        "readingPlanRef": {
+          "bookId": "ROM",
+          "bookName": "Romans",
+          "chapter": 8,
+          "verseStart": 1,
+          "label": "Romans 8:1"
+        },
+        "members": [
+          {
+            "userId": "local_reader_01",
+            "name": "Scholar",
+            "role": "Owner",
+            "status": "active",
+            "joinedAt": "2026-12-03T20:21:13.526Z"
+          }
+        ],
+        "messages": [],
+        "createdAt": "2026-12-03T03:41:13.526Z"
+      },
+      {
+        "id": "bc_grp_prayer",
+        "name": "Morning Prayer & Stillness Partners",
+        "description": "A quiet, moderated community for sharing Scripture-grounded prayers, gratitude entries, and gentle encouragement.",
+        "category": "Prayer partnerships",
+        "language": "English",
+        "ageAppropriateness": "all",
+        "visibility": "public",
+        "ownerId": "",
+        "maxMembers": 80,
+        "requireApproval": false,
+        "allowFileSharing": false,
+        "inviteCode": "PSALM-231",
+        "rules": [
+          "Respect confidentiality—do not screenshot or share personal prayer notes externally.",
+          "Offer biblical encouragement without offering medical or financial advice as certainty."
+        ],
+        "pinnedAnnouncement": "Daily Psalm focus: Psalm 23 & Philippians 4:6–7.",
+        "readingPlanTitle": "Psalms of Peace",
+        "readingPlanRef": {
+          "bookId": "PSA",
+          "bookName": "Psalms",
+          "chapter": 23,
+          "verseStart": 1,
+          "label": "Psalm 23:1"
+        },
+        "members": [
+          {
+            "userId": "local_reader_01",
+            "name": "Scholar",
+            "role": "Member",
+            "status": "active",
+            "joinedAt": "2026-12-05T09:01:13.526Z"
+          }
+        ],
+        "messages": [],
+        "createdAt": "2026-12-03T12:01:13.526Z"
+      },
+      {
+        "id": "bc_grp_exodus",
+        "name": "Bible World · Exodus & Archaeology Circle",
+        "description": "Discuss historical geography from Egypt to Mount Sinai, share Bible World missions, and study Exodus together.",
+        "category": "Bible World exploration",
+        "language": "English",
+        "ageAppropriateness": "all",
+        "visibility": "public",
+        "ownerId": "",
+        "maxMembers": 120,
+        "requireApproval": false,
+        "allowFileSharing": true,
+        "inviteCode": "EXODUS-14",
+        "rules": [
+          "Distinguish archaeological evidence from artistic historical reconstructions."
+        ],
+        "pinnedAnnouncement": "Share your Exodus Explorer mission takeaways in chat!",
+        "readingPlanTitle": "Journey Through Exodus 1–20",
+        "readingPlanRef": {
+          "bookId": "EXO",
+          "bookName": "Exodus",
+          "chapter": 14,
+          "verseStart": 13,
+          "label": "Exodus 14:13"
+        },
+        "members": [],
+        "messages": [],
+        "createdAt": "2026-12-04T09:41:13.526Z"
+      }
+    ],
+    "posts": [],
+    "calls": [
+      {
+        "id": "bc_call_1796569418621",
+        "title": "BC Fellowship Live Room",
+        "mode": "live_room",
+        "scope": "live_room",
+        "hostId": "local_reader_01",
+        "hostName": "Guest Reader",
+        "status": "ended",
+        "recordingEnabledWithConsent": false,
+        "participants": [
+          {
+            "userId": "local_reader_01",
+            "name": "Guest Reader",
+            "role": "Host",
+            "muted": false,
+            "cameraOn": true,
+            "screenSharing": false,
+            "handRaised": false
+          }
+        ],
+        "speakerQueue": [],
+        "chatMessages": [],
+        "startedAt": "2026-12-06T15:03:38.621Z",
+        "endedAt": "2026-12-06T15:04:22.614Z",
+        "durationSeconds": 44
+      }
+    ],
+    "events": [],
+    "notifications": [],
+    "notificationPrefs": {
+      "messages": true,
+      "groups": true,
+      "replies": true,
+      "events": true,
+      "calls": true,
+      "community": true,
+      "quietHoursEnabled": false,
+      "quietStart": "22:00",
+      "quietEnd": "07:00",
+      "muteAll": false
+    },
+    "reports": []
+  }
+}

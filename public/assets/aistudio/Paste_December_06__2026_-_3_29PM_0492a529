@@ -1,0 +1,1449 @@
+BIBLETRON — Master Product Development Blueprint
+
+
+
+
+
+
+
+
+christianlivingblog.com
+
+
+BIBLETRON
+Discover. Understand. Grow.
+Product specification v1.0
+Web + Mobile
+AI-powered
+
+Product decision	Specification
+Name	BIBLETRON
+Platform	Web and mobile
+Audience	Beginners to advanced Bible readers
+Primary language	English
+Primary AI	BIBLETRON AI
+Design	Royal Emerald + Antique Gold
+Bible library	66 books
+Core experience	Read, understand, learn and reflect
+Business model	Free-first, optional premium later
+
+
+1. Product vision and objectives
+Product vision
+
+Build an intelligent digital Bible ecosystem that makes Scripture accessible, understandable, engaging and easier to study.
+
+BIBLETRON must not be an ordinary chatbot with a Bible attached. It must be a complete application where the AI understands the user's current Bible passage, reading activity, learning context and selected study material.
+Core product objectives
+1. Make reading the Bible easy and enjoyable.
+2. Make difficult scriptures easier to understand.
+3. Help users develop consistent reading habits.
+4. Make Bible knowledge interactive through games and quizzes.
+5. Provide personalised prayer and reflection experiences.
+6. Make Bible history and geography easier to explore.
+7. Build a structured learning environment for different knowledge levels.
+8. Allow users to maintain a personal Bible learning history.
+Product principles
+- Scripture remains the foundation.
+- AI assists understanding rather than replacing Scripture.
+- Users should always know which information comes from Scripture and which is interpretation.
+- Reading should never be blocked by game scores or subscriptions.
+- Core Bible reading should work with minimal internet where possible.
+- Personal prayers and journals should be private by default.
+- The experience should be accessible to beginners and advanced readers alike.
+2. Complete application architecture
+The application will have 10 major product modules.
+BIBLETRON ecosystem
+BIBLETRON
+Unified Bible learning platform
+
+Bible Reader
+66 books and translations
+
+Bibletron AI
+Interpretation and discovery
+
+Daily Quiz
+20 daily questions
+
+Prayer Room
+Personalised prayer
+
+Meditation
+Guided scripture reflection
+
+Bible Games
+66 book-specific games
+
+World Explorer
+Maps and timelines
+
+Study Academy
+Structured Bible courses
+
+Video Discovery
+Related educational videos
+
+Journal & Fellowship
+Personal and group learning
+
+
+Shared platform services
+Authentication · Database · AI · Content · Notifications · Analytics · Security
+
+The modules must communicate with each other. For example, when a user opens John 3:16, Bibletron should receive the selected verse, the reader should offer related videos, and the user should be able to save the verse directly into their journal.
+3. Screen-by-screen product specification
+A. Authentication and onboarding
+
+
+
+
+
+
+
+
+dribbble.com
+
+
+Screen 01 — Welcome
+
+Elements:
+- BIBLETRON logo.
+- Short product introduction.
+- Get Started.
+- Sign In.
+- Continue as Guest, where supported.
+Screen 02 — Account creation
+- Full name or display name.
+- Email.
+- Password.
+- Confirm password.
+- Google sign-in.
+- Terms and privacy acceptance.
+Screen 03 — Personalisation
+
+Ask users about their preferred Bible translation, reading level and interests.
+
+Optional selections:
+- Beginner.
+- Intermediate.
+- Advanced.
+- Bible history.
+- Biblical characters.
+- Bible study.
+- Daily devotion.
+Do not force users to disclose sensitive personal information.
+
+Screen 04 — Reading preferences
+- Preferred Bible translation.
+- Font size.
+- Light/dark mode.
+- Daily reminder preference.
+- Preferred reading time.
+Screen 05 — Welcome dashboard
+
+Introduce the main application features with a short interactive walkthrough.
+B. Home dashboard
+
+
+
+
+
+
+
+
+faithos.app
+
+
+The home screen should be personalised but not overcrowded.
+Section	Function
+Greeting	Welcome message
+Daily Scripture	Verse and explanation
+Continue Reading	Resume last chapter
+Bibletron	Open AI assistant
+Daily Quiz	Today's 20 questions
+Prayer Room	Generate a prayer
+Meditation	Start reflection
+Reading Progress	Chapters and books completed
+Recommended Learning	Relevant courses
+Featured Game	Unlocked Bible game
+
+The dashboard should prioritise the user's current activity rather than displaying every feature simultaneously.
+C. Bible library and reader
+
+
+
+
+
+
+
+
+olivetree.com
+
+
+Screen 06 — Bible Library
+- Old Testament.
+- New Testament.
+- 66 books.
+- Search.
+- Recently opened.
+- Book completion progress.
+Screen 07 — Book details
+
+Displays:
+- Book name.
+- Number of chapters.
+- Introduction.
+- Historical background.
+- Main themes.
+- Key characters where applicable.
+- Reading progress.
+- Start/continue reading.
+Screen 08 — Chapter selection
+
+Display chapter numbers in a responsive grid.
+
+Screen 09 — Bible reader
+
+This is a critical screen and should receive exceptional attention.
+
+Reader controls:
+- Previous chapter.
+- Next chapter.
+- Select book.
+- Select chapter.
+- Select translation.
+- Font adjustment.
+- Reading theme.
+- Audio playback.
+- Bookmark.
+- Highlight.
+- Search.
+- Full-screen reading.
+Verse interaction
+
+On desktop: double-click or select a verse.
+
+On mobile: long-press a verse.
+
+Open a contextual menu containing:
+- Ask Bibletron.
+- Explain.
+- Interpret.
+- Give examples.
+- Related verses.
+- Compare translations.
+- Watch videos.
+- Save.
+- Highlight.
+- Copy/share.
+The selected passage must automatically accompany the user's question when opening Bibletron.
+
+Screen 10 — Search
+
+Search by:
+- Exact reference.
+- Book.
+- Chapter.
+- Verse.
+- Keyword.
+- Phrase.
+- Topic.
+- Natural-language question.
+Example: "Where does Jesus talk about forgiveness?"
+
+Results should show the actual scripture reference and translation.
+D. BIBLETRON AI workspace
+
+
+
+
+
+
+
+
+hunted.space
+
+
+This is the flagship module.
+
+Screen 11 — AI home
+- Start conversation.
+- Suggested questions.
+- Recent conversations.
+- Study a passage.
+- Explain a Bible character.
+- Compare scriptures.
+- Explore biblical history.
+Screen 12 — AI conversation
+
+Every conversation should support:
+1. Text questions.
+2. Selected scripture context.
+3. Multiple passage references.
+4. Suggested follow-up questions.
+5. Copy responses.
+6. Save explanations.
+7. Related video discovery.
+8. Conversation history.
+9. New conversation.
+Screen 13 — Deep Study Mode
+
+An advanced workspace for studying an entire chapter or passage.
+
+It should provide:
+- Passage overview.
+- Historical context.
+- Literary structure.
+- Important words.
+- Cross-references.
+- Interpretive perspectives.
+- Practical applications.
+- Further reading.
+Screen 14 — AI response sources
+
+Every answer involving biblical claims should be able to show its supporting references.
+
+A user should be able to tap a reference and open the actual passage in the reader.
+E. Prayer Room
+
+
+
+
+
+
+
+
+partner-support.youversion.com
+
+
+Screen 15 — Prayer home
+
+Categories:
+- Gratitude.
+- Wisdom.
+- Family.
+- Forgiveness.
+- Strength.
+- Guidance.
+- Peace.
+- School and learning.
+- Personal growth.
+- General prayer.
+Screen 16 — Prayer generator
+
+Inputs:
+- Prayer category.
+- Optional description.
+- Desired length.
+- Optional scripture references.
+- Optional narration.
+Output:
+- Prayer title.
+- Generated prayer.
+- Supporting verses.
+- Reflection.
+- Save prayer.
+- Regenerate.
+Screen 17 — Prayer journal
+- Saved prayers.
+- Prayer dates.
+- Personal notes.
+- Search.
+- Delete.
+- Private access.
+The AI must not claim that a generated prayer guarantees a particular outcome or that it knows God's specific response to someone's situation.
+F. Meditation Room
+Screen 18 — Meditation home
+
+Five modes:
+Mode	Experience
+Stillness	Quiet scripture reflection
+Gratitude	Reflect on gratitude
+Scripture Focus	Study one verse deeply
+Character Reflection	Lessons from Bible characters
+Silent Reflection	Timer and scripture
+
+Screen 19 — Session configuration
+- Choose theme.
+- Choose scripture.
+- Select duration.
+- Select background ambience.
+- Choose narrated or silent mode.
+Screen 20 — Active session
+- Scripture display.
+- Optional audio.
+- Timer.
+- Reflection prompt.
+- Pause and resume.
+- End session.
+Screen 21 — Session reflection
+
+The user can save their takeaway in the journal.
+G. Bible quiz
+Screen 22 — Quiz dashboard
+- Today's quiz.
+- 20 questions.
+- Previous scores.
+- Streak.
+- Difficulty.
+- Topic coverage.
+Screen 23 — Quiz session
+
+Question types:
+- Multiple choice.
+- True/false.
+- Fill in the blank.
+- Match characters.
+- Arrange events.
+- Scripture identification.
+Screen 24 — Quiz results
+- Score.
+- Correct answers.
+- Incorrect answers.
+- Explanation for every answer.
+- Related scripture.
+- Review mistakes.
+Screen 25 — Quiz history
+
+Display previous attempts and learning progress.
+H. Bible games
+Screen 26 — Game library
+
+Display all 66 books, their game titles and unlock states.
+
+Screen 27 — Game details
+- Book introduction.
+- Game objective.
+- Instructions.
+- Controls.
+- Learning objectives.
+- Difficulty.
+- Progress.
+Screen 28 — Gameplay
+
+The game engine should support different game templates:
+- Adventure.
+- Exploration.
+- Puzzle.
+- Trivia.
+- Timeline.
+- Strategy.
+- Decision-making.
+- Matching.
+- Word games.
+Screen 29 — Game results
+- Completion.
+- Score.
+- Knowledge feedback.
+- XP.
+- Book achievement.
+- Replay.
+The system should distinguish reading completion, game completion and knowledge mastery.
+I. World Explorer
+Screen 30 — Interactive map
+- Biblical locations.
+- Cities.
+- Regions.
+- Journeys.
+- Historical events.
+Screen 31 — Timeline
+- Major biblical periods.
+- People.
+- Events.
+- Associated books.
+- Scripture references.
+Screen 32 — Location details
+- Location description.
+- Historical context.
+- Related scriptures.
+- Related people.
+- Map positioning.
+J. Study Academy
+Screen 33 — Academy home
+
+Learning paths and courses.
+
+Screen 34 — Course details
+- Course objectives.
+- Lessons.
+- Difficulty.
+- Estimated duration.
+- Completion progress.
+Screen 35 — Lesson workspace
+- Written material.
+- Scripture.
+- Illustrations.
+- Educational videos.
+- Bibletron assistance.
+- Knowledge checks.
+Screen 36 — Certificates and achievements
+
+Optional completion certificates and course badges. They should represent app learning completion, not professional or religious accreditation.
+K. Video Discovery
+Screen 37 — Video home
+- Trending educational content.
+- Bible book videos.
+- Character documentaries.
+- Scripture explanations.
+- History and archaeology.
+- Animated Bible education.
+Screen 38 — Video details
+- Thumbnail.
+- Title.
+- Creator.
+- Description.
+- Source.
+- Related scripture.
+- Open original video.
+Use external video links rather than copying videos without permission.
+L. Journal and fellowship
+Screen 39 — Journal home
+- New entry.
+- Saved notes.
+- Favourite scriptures.
+- Reflections.
+- Prayer records.
+Screen 40 — Journal editor
+- Rich text.
+- Verse attachment.
+- Tags.
+- Save.
+- Search.
+- Delete.
+Screen 41 — Fellowship home
+- Available rooms.
+- Study groups.
+- Moderated discussions.
+- Group reading plans.
+Screen 42 — Fellowship room
+- Group scripture.
+- Discussion.
+- Questions.
+- Study resources.
+- Moderation and reporting.
+M. User profile and settings
+Screen 43 — Profile
+- Profile information.
+- Reading statistics.
+- Game achievements.
+- Quiz progress.
+- Course progress.
+- Saved items.
+Screen 44 — Settings
+- Account.
+- Translation preference.
+- Appearance.
+- Notifications.
+- Audio.
+- Privacy.
+- Downloaded Bible content.
+- Data export and deletion.
+- Accessibility.
+
+4. Technical architecture
+This section defines how BIBLETRON actually works behind the interface.
+Recommended technology stack
+I recommend a React-based architecture with Firebase for the first production version.
+Technology stack
+
+
+
+
+
+
+
+
+
+
+React + TypeScript
+Application interface and shared components
+
+
+
+
+
+
+
+
+
+
+
+
+Next.js
+Web application, routing and server-side functionality
+
+
+
+
+
+
+
+
+
+
+
+
+Tailwind CSS
+Responsive design system
+
+
+
+
+
+
+
+
+
+
+
+
+Firebase
+Authentication, database, storage and backend infrastructure
+
+
+
+
+
+
+
+
+
+
+
+
+Flutter or React Native
+Native mobile application, sharing backend services
+
+
+Web and mobile strategy
+There are two sensible approaches:
+
+Option A — Shared React application
+- Next.js web application.
+- React Native with Expo for Android and iOS.
+- Shared TypeScript types, validation, API clients and business logic.
+- Separate platform-specific navigation and interface components where needed.
+Option B — Responsive web first
+- Build the web application.
+- Make it installable as a Progressive Web App (PWA).
+- Add native mobile applications afterwards.
+My recommendation: Option A for the intended full product, but use Option B as an early validation release if development resources are limited.
+
+Do not simply wrap the desktop website in a mobile container and call that a complete mobile experience. The mobile reader, navigation, verse selection and offline functionality need proper mobile interactions.
+Backend architecture
+WEB APPLICATION + MOBILE APP
+Next.js / React Native
+
+API & APPLICATION SERVICES
+Authentication checks · Validation · Rate limits · Business logic
+
+Firebase Auth
+User accounts
+
+Firestore
+Application data
+
+Cloud Storage
+Media and downloads
+
+Cloud Functions
+Server-side jobs
+
+AI Gateway
+Bibletron requests
+
+Content Service
+Bible and learning data
+
+
+
+External content services
+Bible translations · AI model provider · Video discovery · Audio Bible
+
+Important architectural decision
+Do not allow the frontend to directly control sensitive operations.
+
+For example:
+- Quiz scores must be verified by the backend.
+- Game achievements must be validated.
+- AI requests must go through a secure server.
+- Private journals must have user-specific access rules.
+- Admin permissions must be checked server-side.
+5. Database architecture and schema
+I recommend Cloud Firestore for the initial product.
+
+The database should be designed around individual features instead of storing everything in one massive user document.
+Database collection structure
+
+bibletron/
+│
+├── users/{userId}
+│   ├── profile
+│   ├── preferences
+│   ├── subscription
+│   └── statistics
+│
+├── bibleTranslations/{translationId}
+│   └── metadata
+│
+├── bibleBooks/{bookId}
+│   ├── metadata
+│   └── chapters/{chapterNumber}
+│       └── verses/{verseNumber}
+│
+├── readingProgress/{userId_bookId}
+├── bookmarks/{bookmarkId}
+├── highlights/{highlightId}
+├── readingPlans/{planId}
+│   └── days/{dayId}
+│
+├── aiConversations/{conversationId}
+│   └── messages/{messageId}
+│
+├── quizQuestions/{questionId}
+├── dailyQuizzes/{date}
+│   └── questions/{questionId}
+├── quizAttempts/{attemptId}
+│
+├── prayerSessions/{sessionId}
+├── journalEntries/{entryId}
+├── meditationSessions/{sessionId}
+│
+├── games/{gameId}
+│   └── levels/{levelId}
+├── gameProgress/{userId_gameId}
+├── achievements/{achievementId}
+│
+├── courses/{courseId}
+│   └── lessons/{lessonId}
+├── courseProgress/{userId_courseId}
+│
+├── bibleLocations/{locationId}
+├── bibleEvents/{eventId}
+├── videos/{videoId}
+│
+├── fellowshipRooms/{roomId}
+│   ├── members/{userId}
+│   └── discussions/{discussionId}
+│
+├── reports/{reportId}
+├── notifications/{notificationId}
+└── adminAuditLogs/{logId}
+
+
+
+Core database entities
+Here is the proposed structure for the most important collections.
+1. Users
+
+{
+  "uid": "firebase-user-id",
+  "displayName": "User",
+  "email": "user@example.com",
+  "role": "user",
+  "createdAt": "server timestamp",
+  "preferences": {
+    "translation": "KJV",
+    "theme": "dark",
+    "fontSize": 18,
+    "readingLevel": "beginner",
+    "dailyReminder": false
+  },
+  "statistics": {
+    "chaptersCompleted": 0,
+    "booksCompleted": 0,
+    "quizPoints": 0,
+    "gamesCompleted": 0,
+    "currentStreak": 0
+  },
+  "accountStatus": "active"
+}
+
+
+
+Never store passwords in Firestore. Firebase Authentication handles credentials.
+
+Also, treat statistics as derived or verified data, not numbers that users can freely edit.
+2. Bible books
+
+{
+  "bookId": "GEN",
+  "name": "Genesis",
+  "testament": "old",
+  "bookNumber": 1,
+  "chapterCount": 50,
+  "description": "The book of beginnings",
+  "gameId": "genesis_creation",
+  "isAvailable": true
+}
+
+
+
+3. Bible verses
+
+{
+  "translationId": "KJV",
+  "bookId": "JHN",
+  "chapter": 3,
+  "verse": 16,
+  "text": "Licensed translation text",
+  "reference": "John 3:16"
+}
+
+
+
+For scale, use a stable scripture identifier that is independent of translation. A verse can have multiple translation records.
+
+The Bible database must preserve verse ordering, paragraph boundaries and translation-specific metadata.
+4. Bibletron AI messages
+
+{
+  "conversationId": "conversation_001",
+  "userId": "user_001",
+  "messageId": "message_001",
+  "role": "assistant",
+  "content": "The generated explanation...",
+  "context": {
+    "bookId": "JHN",
+    "chapter": 3,
+    "verses": [16],
+    "translationId": "KJV"
+  },
+  "references": [
+    {
+      "bookId": "ROM",
+      "chapter": 5,
+      "verseStart": 8,
+      "verseEnd": 8
+    }
+  ],
+  "createdAt": "server timestamp"
+}
+
+
+
+5. Daily quiz
+
+{
+  "quizId": "daily_2026_12_06",
+  "date": "2026-12-06",
+  "totalQuestions": 20,
+  "difficulty": "mixed",
+  "questionIds": [
+    "q001",
+    "q002",
+    "q003"
+  ],
+  "status": "published"
+}
+
+
+
+Each question should contain:
+- Question text.
+- Answer options.
+- Correct answer.
+- Explanation.
+- Supporting Bible reference.
+- Difficulty.
+- Topic.
+- Verification status.
+Correct answers must not be sent to the client before the user submits their response.
+6. Prayer and journal
+
+{
+  "sessionId": "prayer_001",
+  "userId": "user_001",
+  "category": "wisdom",
+  "title": "A Prayer for Wisdom",
+  "content": "Generated prayer text...",
+  "scriptureReferences": [
+    "James 1:5"
+  ],
+  "isPrivate": true,
+  "createdAt": "server timestamp"
+}
+
+
+
+Journal entries should use a separate collection and support encryption where appropriate. Firestore security rules and secure transport are essential, but they are not a substitute for end-to-end encryption.
+7. Game progress
+
+{
+  "userId": "user_001",
+  "gameId": "genesis_creation",
+  "bookId": "GEN",
+  "unlocked": true,
+  "completed": false,
+  "highestScore": 0,
+  "levelsCompleted": [],
+  "masteryLevel": 0,
+  "updatedAt": "server timestamp"
+}
+
+
+
+Database design rules
+1. Keep user-specific information separate from public content.
+2. Use pagination for large collections.
+3. Use indexes for common search and filtering operations.
+4. Avoid embedding unlimited message histories in user documents.
+5. Validate data at the backend.
+6. Use Firestore security rules for user ownership.
+7. Create backups and test restoration.
+8. Track database costs and usage.
+9. Provide account export and deletion.
+10. Do not collect unnecessary personal information.
+6. BIBLETRON AI — Complete intelligence architecture
+Most important engineering module
+This is where BIBLETRON can become genuinely different.
+
+I recommend a multi-layer AI system rather than one general chatbot prompt.
+A. AI architecture
+BIBLETRON AI
+User question and selected scripture
+
+1. Intent Recognition
+Identify explanation, interpretation, history, prayer, comparison or other request
+
+2. Context Retrieval (RAG)
+Retrieve relevant scriptures, licensed commentary, reference materials and verified educational sources
+
+Scripture Engine
+Verse retrieval
+
+History Engine
+Historical context
+
+Cross-reference Engine
+Related passages
+
+Knowledge Engine
+Verified learning sources
+
+
+
+3. AI Reasoning and Response
+Generate contextual, structured explanations
+
+4. Verification and Formatting
+Check references, distinguish interpretations and attach sources
+
+Final BIBLETRON response
+Explanation · Context · Interpretation · Application · References
+
+B. Six AI operating modes
+AI mode	Purpose
+Explain	Simple explanations of verses
+Interpret	Contextual and theological interpretation
+Compare	Compare scriptures and translations
+Research	Explore people, events and history
+Apply	Give practical examples and reflection
+Study	Detailed chapter and passage analysis
+
+Additional modes can handle prayer generation, study questions, quiz explanations and journal assistance.
+C. The Bibletron answer format
+For a normal scripture explanation, the AI should follow this format:
+BIBLETRON AI
+
+Example response
+
+John 3:16 — Understanding the verse
+
+1. Simple explanation
+
+This verse expresses God's love for the world and describes the significance of Jesus in Christian belief.
+
+2. Context
+
+Jesus is speaking with Nicodemus in a conversation about spiritual rebirth and salvation.
+
+3. Deeper understanding
+
+The passage connects divine love, faith and eternal life.
+
+4. Real-life application
+
+Consider how love, trust and compassion can influence your everyday decisions.
+
+5. Related scriptures
+- Romans 5:8
+- 1 John 4:9–10
+- John 3:17
+
+Illustrative response structure. Actual responses must be generated and grounded in the selected translation and supporting sources.
+D. AI safeguards and theological reliability
+This deserves special attention.
+
+Bibletron must:
+- Never fabricate scripture quotations.
+- Never invent chapter or verse references.
+- Distinguish biblical text from theological interpretation.
+- Acknowledge when Christian traditions disagree.
+- Avoid claiming that one interpretation is universally accepted when it isn't.
+- Identify uncertain historical claims.
+- Avoid presenting AI-generated content as a direct message from God.
+- Encourage users to consult trusted human teachers when appropriate.
+- Avoid presenting medical, legal or financial advice as religious certainty.
+E. AI knowledge sources
+Use a controlled knowledge library:
+Source type	Purpose
+Licensed Bible text	Primary scripture
+Public-domain Bible resources	Additional textual reference
+Bible dictionaries	Definitions
+Licensed commentaries	Interpretative context
+Historical reference materials	Background
+Biblical geography	Places and journeys
+Curated educational content	Learning support
+
+Every knowledge source should have metadata, licensing information, publication details and a reliability classification.
+
+The AI should retrieve from this knowledge base before relying on general model knowledge.
+F. AI performance and cost controls
+- Cache common explanations.
+- Limit excessive conversation history.
+- Use smaller models for simple categorisation.
+- Use more capable models for difficult interpretative questions.
+- Set per-user request limits.
+- Monitor token usage.
+- Use streaming responses.
+- Provide graceful error handling.
+- Keep provider keys on the backend.
+The application should remain useful even when the AI provider is temporarily unavailable.
+
+7. The 66 Bible games — technical design
+The 66 games should not require 66 completely separate game engines.
+
+Build one configurable game framework with different gameplay templates.
+Game engine architecture
+
+BibleGameEngine
+│
+├── Game Registry
+│   ├── Genesis
+│   ├── Exodus
+│   ├── Leviticus
+│   └── ... 63 other books
+│
+├── Game Templates
+│   ├── Adventure
+│   ├── Exploration
+│   ├── Trivia
+│   ├── Puzzle
+│   ├── Timeline
+│   ├── Strategy
+│   ├── Matching
+│   └── Decision Making
+│
+├── Game Content
+│   ├── Levels
+│   ├── Questions
+│   ├── Challenges
+│   ├── Scripture References
+│   └── Feedback
+│
+├── Progress System
+│   ├── Unlocks
+│   ├── Scores
+│   ├── Achievements
+│   └── Mastery
+│
+└── Game Renderer
+    ├── Web Renderer
+    └── Mobile Renderer
+
+
+
+Example: Genesis game
+Game name: Creation & Origins
+
+Gameplay:
+1. Explore the creation narrative through illustrated scenes.
+2. Arrange events in their biblical order.
+3. Identify the corresponding passages.
+4. Complete knowledge challenges.
+5. Receive explanations.
+6. Unlock the Genesis achievement.
+Example: Exodus game
+Game name: The Great Escape
+
+Gameplay:
+1. Learn about Moses and the Israelites.
+2. Explore the journey through a map.
+3. Complete chronological challenges.
+4. Identify important events.
+5. Answer questions about the book.
+6. Unlock the Exodus achievement.
+Example: Proverbs game
+Game name: Wisdom Master
+
+Gameplay:
+1. Receive a fictional everyday scenario.
+2. Choose a response.
+3. Explore the relevant proverb.
+4. See the explanation.
+5. Complete a wisdom challenge.
+Each game needs its own content design, visual identity and learning objectives. Reusing a template must not mean simply reskinning the same quiz 66 times.
+
+8. Quiz engine and daily content generation
+The Daily Bible Quiz needs its own content-management and verification system.
+Daily quiz generation workflow
+1. Question selection
+   
+   Select questions from the verified question bank.
+2. Topic balancing
+   
+   Ensure coverage across Old Testament, New Testament, characters, events and teachings.
+3. Difficulty balancing
+   
+   Mix beginner, intermediate and advanced questions.
+4. Verification
+   
+   Validate answers and supporting scripture references.
+5. Daily publication
+   
+   Publish 20 questions using the user's local calendar date.
+6. Scoring
+   
+   Validate submissions on the server and calculate results.
+
+Suggested scoring
+Difficulty	Points
+Beginner	5
+Intermediate	10
+Advanced	15
+
+Daily questions should have one clearly defensible answer unless the question explicitly tests differences between interpretations.
+
+The system should prevent users from seeing answer keys before submission and prevent repeated attempts from artificially increasing official scores.
+9. Design system and interface standards
+The brand should look like a premium digital library, not a generic AI dashboard.
+Colour tokens
+Official BIBLETRON colours
+
+Primary Emerald
+
+#103B2D · Main navigation and brand surfaces
+
+
+
+Deep Emerald
+
+#09271E · Dark backgrounds
+
+
+
+Antique Gold
+
+#D5AD59 · Highlights and important actions
+
+
+
+Warm Ivory
+
+#F6F1E6 · Light reading surfaces
+
+
+
+Soft Sage
+
+#DCE8DF · Secondary surfaces
+
+
+
+Charcoal
+
+#171C19 · Dark mode text and panels
+
+
+
+Typography
+Usage	Font direction
+Bible passages	Literata or Source Serif 4
+Headings	Manrope
+Body	Inter
+Small labels	Inter
+
+Component design
+Create a shared component library:
+- PrimaryButton.
+- SecondaryButton.
+- ScriptureCard.
+- VerseSelector.
+- BibleBookCard.
+- ChapterGrid.
+- BibleReader.
+- AIMessage.
+- AIReferenceCard.
+- QuizQuestion.
+- ProgressRing.
+- AchievementBadge.
+- PrayerCard.
+- MeditationTimer.
+- GameCard.
+- VideoCard.
+- BottomNavigation.
+- NotificationPanel.
+Responsive breakpoints
+Device	Layout
+Small mobile	320–389px
+Standard mobile	390–767px
+Tablet	768–1023px
+Desktop	1024px+
+
+Important: the Bible reader should have a comfortable line length on desktop and a distraction-free layout on mobile.
+
+Support keyboard navigation, screen readers, scalable typography, sufficient contrast and reduced-motion settings.
+10. Security, privacy and moderation
+Because this is a product for everyone, including younger users, security needs to be built into the foundation.
+Account security
+- Firebase Authentication.
+- Secure password recovery.
+- Optional multi-factor authentication.
+- Session management.
+- Email verification.
+- Server-side role checks.
+Database security
+- Users can only access their own private journals and prayers.
+- Public Bible content is read-only.
+- Only authorised administrators can publish content.
+- AI service credentials remain server-side.
+- Quiz answers are protected until submission.
+- Game scores and achievements are validated by backend functions.
+Community security
+- Reporting and blocking.
+- Moderated discussions.
+- Spam detection.
+- Restrictions on unsolicited private messaging.
+- Community guidelines.
+- Age-appropriate experiences.
+- Moderation audit logs.
+Privacy
+- Private journals by default.
+- Clear consent for data processing.
+- Account deletion.
+- Personal data export.
+- Minimal analytics collection.
+- No selling private prayer or journal data.
+- Clear retention policies.
+Avoid using prayer entries, private journal content or sensitive user questions for advertising or model training without an explicit, appropriate consent process.
+
+11. Admin control panel
+BIBLETRON needs a proper administrative workspace. This will be essential as the platform grows.
+
+
+
+
+
+
+
+
+goodrequest.com
+
+
+Admin dashboard modules
+Module	Administrative capabilities
+Overview	Users, engagement, errors
+Users	Account management
+Bible Content	Translation and reference management
+Bibletron AI	Prompts, model configuration, usage
+Quiz Management	Questions and daily publishing
+Game Management	All 66 games and levels
+Academy	Courses and lessons
+Video Management	Approved video sources
+Prayer & Meditation	Templates and session content
+Fellowship	Reports and moderation
+Notifications	Announcements
+Analytics	Product usage and retention
+Settings	Platform configuration
+Audit Logs	Track administrator actions
+
+Admin roles
+- Super Administrator.
+- Content Administrator.
+- Quiz Administrator.
+- Game Administrator.
+- Community Moderator.
+- Analytics Viewer.
+Use role-based permissions, with every privileged operation recorded in an audit log.
+12. API specification
+The backend should expose organised APIs rather than scattering database requests throughout the frontend.
+
+Suggested API routes:
+Method	Endpoint	Purpose
+GET	/api/bible/books	Get 66 books
+GET	/api/bible/:book/:chapter	Get chapter
+GET	/api/bible/verse/:reference	Get verse
+GET	/api/bible/search	Search scripture
+POST	/api/ai/chat	Ask Bibletron
+POST	/api/ai/explain	Explain passage
+POST	/api/ai/compare	Compare passages
+POST	/api/prayers/generate	Generate prayer
+GET	/api/quiz/today	Get daily quiz
+POST	/api/quiz/submit	Submit answers
+GET	/api/games	List games
+POST	/api/games/:id/complete	Submit game results
+GET	/api/reading/progress	Get reading progress
+POST	/api/journal	Create journal entry
+GET	/api/courses	List courses
+GET	/api/videos/search	Find educational videos
+
+All endpoints should require appropriate authentication, input validation, rate limiting and permission checks.
+
+13. Implementation roadmap
+This is the recommended development sequence.
+BIBLETRON development phases
+1. Phase 1 — Foundation
+   First priority
+   
+   Estimated 1–2 weeks
+   - Project setup.
+   - Design system.
+   - Responsive navigation.
+   - Authentication.
+   - Home dashboard.
+   - Database foundation.
+2. Phase 2 — Bible Engine
+   
+   Estimated 2–3 weeks
+   - All 66 books.
+   - Chapter and verse navigation.
+   - Translation support.
+   - Search.
+   - Bookmarks and highlights.
+   - Reading progress.
+3. Phase 3 — Bibletron AI
+   
+   Estimated 2–4 weeks
+   - AI gateway.
+   - Scripture retrieval.
+   - RAG architecture.
+   - Explanations.
+   - Contextual verse selection.
+   - Source references.
+   - Safety and accuracy testing.
+4. Phase 4 — Daily Learning
+   
+   Estimated 1–2 weeks
+   - Daily quiz.
+   - Question bank.
+   - Scoring.
+   - History.
+   - Achievements.
+5. Phase 5 — Spiritual Experiences
+   
+   Estimated 1–2 weeks
+   - Prayer Room.
+   - Meditation Room.
+   - Journal.
+   - Reading plans.
+6. Phase 6 — Discovery
+   
+   Estimated 2–3 weeks
+   - Academy.
+   - World Explorer.
+   - Video Discovery.
+   - Bible dictionary.
+7. Phase 7 — Gaming
+   
+   Estimated 3–6+ weeks
+   - Game engine.
+   - First five games.
+   - Achievements.
+   - Remaining 61 games.
+8. Phase 8 — Mobile and community
+   
+   Estimated 2–4 weeks
+   - Native mobile optimisation.
+   - Offline reading.
+   - Notifications.
+   - Fellowship rooms.
+   - Moderation.
+9. Phase 9 — Production launch
+   
+   Estimated 1–2 weeks
+   - Security testing.
+   - Performance testing.
+   - Accessibility.
+   - Backup verification.
+   - Deployment.
+   - Monitoring.
+
+Estimated total: approximately 15–28+ weeks, depending on team size, existing infrastructure, integrations and the complexity of the games.
+
+These are planning estimates, not guaranteed delivery dates. A solo developer should expect a longer schedule.
+14. Testing and launch requirements
+BIBLETRON must not launch simply because the pages look attractive.
+
+Each module needs acceptance tests.
+Module	Launch requirement
+Bible reader	Correct references, chapter navigation and translations
+AI	Grounded responses and verifiable references
+Quiz	Correct scoring and no answer leakage
+Prayer	Reliable generation and private storage
+Meditation	Working timer, audio and session tracking
+Games	Functional gameplay and accurate learning content
+Journal	Private storage and reliable editing
+Video	Valid source links and appropriate content
+Fellowship	Reporting, moderation and access controls
+Mobile	Responsive and platform-specific testing
+
+Essential automated tests
+- Bible reference validation.
+- Translation consistency.
+- Authentication and permissions.
+- AI response citation validation.
+- Quiz scoring.
+- Game achievement verification.
+- Firestore security rules.
+- API rate limiting.
+- Data export and deletion.
+- Cross-device reading synchronisation.
+Product success metrics
+These should be measured without turning spiritual engagement into a competition.
+KPI	What it measures
+Weekly active users	Product adoption
+Reading completion	Reading engagement
+AI helpfulness rating	AI response usefulness
+AI citation accuracy	Scripture reference reliability
+Quiz completion	Learning engagement
+Game completion	Interactive learning
+Reading-plan participation	Habit development
+Crash-free sessions	Reliability
+Privacy incidents	Security and trust
+
+Do not optimise the product purely for screen time. A successful Bible app should help users learn and reflect, not encourage endless scrolling.
+
+15. Launch strategy
+I recommend three release stages.
+Release 1
+BIBLETRON Core
+- Bible reader.
+- 66 books.
+- Bibletron AI.
+- Daily quiz.
+- Prayer Room.
+- Meditation Room.
+- Personal journal.
+- Responsive web application.
+
+
+Release 2
+BIBLETRON Explore
+- First five Bible games.
+- Bible Academy.
+- World Explorer.
+- Video Discovery.
+- Reading plans.
+- Achievements.
+
+
+Release 3
+BIBLETRON Complete
+- All 66 book games.
+- Native mobile applications.
+- Offline Bible.
+- Fellowship Rooms.
+- Advanced study tools.
+- Expanded learning ecosystem.

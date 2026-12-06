@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #F6F1E6;
+    --bg-surface: #FFFDF8;
+    --bg-secondary: #DCE8DF;
+    --bg-emerald: #103B2D;
+    --bg-deep-emerald: #09271E;
+    --accent-gold: #D5AD59;
+    --text-primary: #171C19;
+    --text-muted: #4C5B53;
+    --border-hairline: rgba(16, 59, 45, 0.12);
+  }
+
+  .dark {
+    --bg-canvas: #09271E;
+    --bg-surface: #103B2D;
+    --bg-secondary: #171C19;
+    --bg-emerald: #103B2D;
+    --bg-deep-emerald: #061A14;
+    --accent-gold: #D5AD59;
+    --text-primary: #F6F1E6;
+    --text-muted: #B8C8BE;
+    --border-hairline: rgba(213, 173, 89, 0.16);
+  }
+
+  html {
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-scripture {
+    font-family: 'Literata', Georgia, Cambria, serif;
+  }
+
+  .font-sans-ui {
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom subtle scrollbars for reading drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 59, 45, 0.22);
+  border-radius: 3px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(213, 173, 89, 0.28);
+}

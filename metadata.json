@@ -1,0 +1,6 @@
+{
+  "name": "BIBLETRON",
+  "description": "Discover. Understand. Grow. An intelligent digital Bible library, AI study companion, daily quiz, prayer & meditation sanctuary, and 66-book learning ecosystem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
