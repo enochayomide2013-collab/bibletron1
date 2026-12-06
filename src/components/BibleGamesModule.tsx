@@ -8,6 +8,8 @@ import {
   GameTemplate,
   ScriptureReference,
 } from '../types/bibletron.ts';
+import { getOfflineGameDetail } from '../utils/gamesManager.ts';
+import { InstallAppButton } from './InstallAppButton.tsx';
 
 interface BibleGamesModuleProps {
   gameProgress: Record<string, GameProgress>;
@@ -54,15 +56,30 @@ export const BibleGamesModule: React.FC<BibleGamesModuleProps> = ({
     setLoadingGame(true);
     try {
       const r = await fetch(`/api/games/${bookId}`);
-      const data = await safeParseResponseJson(r);
-      setActiveDetail(data.game);
-      setStageIdx(0);
-      setAnswers({});
-      setStageFeedback('');
-      setPhase('detail');
+      if (r.ok) {
+        const data = await safeParseResponseJson(r);
+        if (data?.game) {
+          setActiveDetail(data.game);
+          setStageIdx(0);
+          setAnswers({});
+          setStageFeedback('');
+          setPhase('detail');
+          return;
+        }
+      }
+    } catch {
+      // Offline fallback below
     } finally {
       setLoadingGame(false);
     }
+
+    // Local / installed game fallback
+    const localGame = getOfflineGameDetail(bookId);
+    setActiveDetail(localGame);
+    setStageIdx(0);
+    setAnswers({});
+    setStageFeedback('');
+    setPhase('detail');
   };
 
   const handleSelectOption = (challengeId: string, option: string) => {
@@ -79,23 +96,53 @@ export const BibleGamesModule: React.FC<BibleGamesModuleProps> = ({
 
   const handleFinishGame = async () => {
     if (!activeDetail) return;
-    const r = await fetch(`/api/games/${activeDetail.bookId}/complete`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ answers }),
+    try {
+      const r = await fetch(`/api/games/${activeDetail.bookId}/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answers }),
+      });
+      if (r.ok) {
+        const data = await safeParseResponseJson(r);
+        setResultData({
+          score: data.score,
+          correct: data.correct,
+          total: data.total,
+          xpEarned: data.xpEarned,
+        });
+        onGameCompleted(
+          activeDetail.gameId,
+          data.progress,
+          data.statistics?.gamesCompleted ?? 0
+        );
+        setPhase('results');
+        return;
+      }
+    } catch {
+      // Local scoring fallback when offline
+    }
+
+    let correct = 0;
+    activeDetail.challenges.forEach((ch) => {
+      if (answers[ch.id] === ch.correctAnswer) correct += 1;
     });
-    const data = await safeParseResponseJson(r);
-    setResultData({
-      score: data.score,
-      correct: data.correct,
-      total: data.total,
-      xpEarned: data.xpEarned,
-    });
-    onGameCompleted(
-      activeDetail.gameId,
-      data.progress,
-      data.statistics?.gamesCompleted ?? 0
-    );
+    const total = activeDetail.challenges.length;
+    const score = Math.round((correct / (total || 1)) * 100);
+    const xp = correct * 35;
+    const prevProg = gameProgress[activeDetail.gameId];
+    const progress: GameProgress = {
+      gameId: activeDetail.gameId,
+      bookId: activeDetail.bookId,
+      unlocked: true,
+      completed: true,
+      highestScore: Math.max(prevProg?.highestScore || 0, score),
+      xpEarned: (prevProg?.xpEarned || 0) + xp,
+      masteryLevel: Math.min(5, (prevProg?.masteryLevel || 0) + 1),
+      updatedAt: new Date().toISOString(),
+    };
+    setResultData({ score, correct, total, xpEarned: xp });
+    const completedGames = Object.values(gameProgress).filter((g) => g.completed).length + 1;
+    onGameCompleted(activeDetail.gameId, progress, completedGames);
     setPhase('results');
   };
 
@@ -153,6 +200,7 @@ export const BibleGamesModule: React.FC<BibleGamesModuleProps> = ({
                 >
                   Play Proverbs: Wisdom Master
                 </button>
+                <InstallAppButton className="px-4 py-2 rounded-lg bg-[#D5AD59]/20 border border-[#D5AD59] text-[#D5AD59] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#D5AD59]/30 transition-colors cursor-pointer" />
               </div>
             </div>
             <div className="lg:col-span-5 min-h-[200px]">

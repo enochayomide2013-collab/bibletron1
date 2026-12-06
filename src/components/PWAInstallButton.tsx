@@ -1,31 +1,6 @@
 import React from 'react';
-import { Download } from 'lucide-react';
-import { usePWAInstall } from '../hooks/usePWAInstall.ts';
+import { InstallAppButton } from './InstallAppButton.tsx';
 
 export const PWAInstallButton: React.FC = () => {
-  const { isInstalled, install } = usePWAInstall();
-
-  if (isInstalled) {
-    return null;
-  }
-
-  const handleClick = async () => {
-    const success = await install();
-    if (!success) {
-      if (typeof window !== 'undefined') {
-        window.open(window.location.href, '_blank');
-      }
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={handleClick}
-      className="px-4 py-2.5 rounded-lg border border-[#D5AD59] bg-[#D5AD59]/15 text-[#103B2D] dark:text-[#D5AD59] text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#D5AD59]/25 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-    >
-      <Download className="w-4 h-4 shrink-0" />
-      <span>Download App</span>
-    </button>
-  );
+  return <InstallAppButton />;
 };

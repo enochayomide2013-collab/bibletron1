@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, Compass, Home, Menu, Sparkles, Trophy, X } from 'lucide-react';
 import { AppModule } from '../types/bibletron.ts';
+import { InstallAppButton } from './InstallAppButton.tsx';
 
 interface TopNavProps {
   activeModule: AppModule;
@@ -116,8 +117,9 @@ export const TopNav: React.FC<TopNavProps> = ({
             </button>
           </nav>
 
-          {/* Zone 3: 1 Primary Action */}
+          {/* Zone 3: 1 Primary Action & Install Button */}
           <div className="flex items-center gap-3 shrink-0">
+            <InstallAppButton compact onNavigateToGames={() => onNavigate('games')} />
             <button
               type="button"
               onClick={() => onNavigate('profile')}
@@ -166,11 +168,20 @@ export const TopNav: React.FC<TopNavProps> = ({
             className="absolute right-0 top-0 bottom-0 w-72 bg-[#F6F1E6] dark:bg-[#09271E] border-l border-[#103B2D]/15 dark:border-[#D5AD59]/20 p-5 overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-4">
               <span className="text-base font-bold text-[#103B2D] dark:text-[#F6F1E6]">All Modules</span>
               <button type="button" onClick={onCloseMobileMenu} aria-label="Close menu" className="p-2">
                 <X className="w-5 h-5" />
               </button>
+            </div>
+            <div className="mb-5">
+              <InstallAppButton
+                className="w-full justify-center px-4 py-2.5 rounded-xl border border-[#D5AD59] bg-[#D5AD59]/15 text-[#103B2D] dark:text-[#D5AD59] text-xs font-semibold inline-flex items-center gap-2"
+                onNavigateToGames={() => {
+                  onNavigate('games');
+                  onCloseMobileMenu();
+                }}
+              />
             </div>
             <div className="space-y-5">
               <div>

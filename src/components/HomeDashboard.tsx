@@ -13,7 +13,7 @@ import {
 import { AppModule, AppStatePayload } from '../types/bibletron.ts';
 import { BOOK_MAP } from '../data/bibleBooks.ts';
 import { ACADEMY_COURSES } from '../data/ecosystemData.ts';
-import { PWAInstallButton } from './PWAInstallButton.tsx';
+import { InstallAppButton } from './InstallAppButton.tsx';
 
 interface HomeDashboardProps {
   state: AppStatePayload;
@@ -100,7 +100,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               >
                 Open {dailyVerse.reference}
               </button>
-              <PWAInstallButton />
+              <InstallAppButton onNavigateToGames={() => onNavigate('games')} />
             </div>
           </div>
         </div>
