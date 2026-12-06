@@ -72,6 +72,7 @@ export default function App() {
           chapter: data.user.lastRead.chapter || 3,
         });
         applyTheme(data.user.preferences.theme);
+        setLoading(false);
         return;
       }
     } catch {
@@ -165,6 +166,7 @@ export default function App() {
     setState(fallback);
     setReaderTarget({ bookId: 'JHN', chapter: 3 });
     applyTheme('light');
+    setLoading(false);
   }, [applyTheme]);
 
   useEffect(() => {
