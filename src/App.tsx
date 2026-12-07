@@ -526,18 +526,26 @@ export default function App() {
         {(activeModule === 'academy' || activeModule === 'videos') && (
           <ExplorerAcademyVideosModule
             mode={activeModule}
+            courses={state.academyCourses}
             completedLessons={state.completedLessons}
             initialVideoBookFilter={videoBookFilter}
-            onCompleteLesson={async (lessonId) => {
+            onCompleteLesson={async (lessonId, courseId) => {
               const r = await fetch('/api/courses/complete-lesson', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ lessonId }),
+                body: JSON.stringify({ lessonId, courseId }),
               });
               const data = await safeParseResponseJson(r);
               setState((prev) =>
-                prev ? { ...prev, completedLessons: data.completedLessons } : prev
+                prev
+                  ? {
+                      ...prev,
+                      completedLessons: data.completedLessons || prev.completedLessons,
+                      academyCourses: Array.isArray(data.courses) ? data.courses : prev.academyCourses,
+                    }
+                  : prev
               );
+              return data.generatedLesson || null;
             }}
             onOpenReference={handleOpenReference}
           />

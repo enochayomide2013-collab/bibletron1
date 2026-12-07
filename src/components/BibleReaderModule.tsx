@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { BIBLE_BOOKS, BOOK_MAP } from '../data/bibleBooks.ts';
 import { getDownloadedChapter, saveDownloadedChapter } from '../utils/offlineLibrary.ts';
+import { fetchClientFullBibleChapter, searchClientFullBible } from '../utils/fullBibleClient.ts';
 import { safeParseResponseJson } from '../utils/safeJson.ts';
 import {
   AIMode,
@@ -95,20 +96,30 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
     { reference: string; bookId: string; bookName: string; chapter: number; verse: number; summary: string }[]
   >([]);
   const [searching, setSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [lastSearchedQuery, setLastSearchedQuery] = useState('');
+  const [searchError, setSearchError] = useState('');
 
   const longPressTimer = useRef<number | null>(null);
+  const pendingTargetVerseRef = useRef<number | null>(null);
 
   const activeBook: BibleBook = BOOK_MAP[activeBookId] || BIBLE_BOOKS[42]; // John default
 
   useEffect(() => {
     setActiveBookId(initialBookId);
     setActiveChapter(initialChapter);
+    if (initialVerse) {
+      pendingTargetVerseRef.current = initialVerse;
+    }
     setSubView('reader');
-  }, [initialBookId, initialChapter]);
+  }, [initialBookId, initialChapter, initialVerse]);
 
   useEffect(() => {
     if (subView !== 'reader') return;
     let cancelled = false;
+    const targetVerse = pendingTargetVerseRef.current;
+    pendingTargetVerseRef.current = null;
+
     setLoadingChapter(true);
     setChapterError('');
     setSelectedVerse(null);
@@ -116,55 +127,91 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
 
     const offlineFallback = getDownloadedChapter(activeBookId, activeChapter, translation);
 
-    fetch(`/api/bible/${activeBookId}/${activeChapter}?translation=${translation}`)
-      .then(async (r) => {
+    const applyLoadedVerses = (loadedVerses: BibleVerse[], source: 'downloaded' | 'device-pack') => {
+      setVerses(loadedVerses);
+      setChapterError('');
+      saveDownloadedChapter(
+        activeBookId,
+        activeBook.name,
+        activeChapter,
+        translation,
+        loadedVerses,
+        source
+      );
+      if (targetVerse) {
+        const match = loadedVerses.find((v) => v.verse === targetVerse);
+        if (match) {
+          setSelectedVerse(match);
+          window.setTimeout(() => {
+            document.getElementById(`reader-verse-${match.verse}`)?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center',
+            });
+          }, 80);
+        }
+      }
+    };
+
+    const loadChapter = async () => {
+      try {
+        const r = await fetch(`/api/bible/${activeBookId}/${activeChapter}?translation=${translation}`);
         const data = await safeParseResponseJson(r);
-        if (!r.ok) throw new Error(data.error || 'Could not load chapter.');
-        return data;
-      })
-      .then((data) => {
-        if (!cancelled) {
-          const loadedVerses = (data.verses || []) as BibleVerse[];
-          setVerses(loadedVerses);
-          saveDownloadedChapter(
-            activeBookId,
-            activeBook.name,
-            activeChapter,
-            translation,
-            loadedVerses,
-            data.source === 'local' ? 'device-pack' : 'downloaded'
-          );
-          if (initialVerse) {
-            const match = loadedVerses.find((v) => v.verse === initialVerse);
-            if (match) setSelectedVerse(match);
+        if (r.ok && Array.isArray(data.verses) && data.verses.length > 0) {
+          if (!cancelled) {
+            applyLoadedVerses(
+              data.verses as BibleVerse[],
+              data.source === 'local' ? 'device-pack' : 'downloaded'
+            );
           }
+          return;
         }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          if (offlineFallback) {
-            setVerses(offlineFallback.verses);
-            setChapterError('');
-            if (initialVerse) {
-              const match = offlineFallback.verses.find((v) => v.verse === initialVerse);
-              if (match) setSelectedVerse(match);
+      } catch {
+        // Fallback to full client Bible bundle below
+      }
+
+      const clientFullVerses = await fetchClientFullBibleChapter(
+        activeBookId,
+        activeChapter,
+        translation
+      );
+      if (!cancelled && clientFullVerses && clientFullVerses.length > 0) {
+        applyLoadedVerses(clientFullVerses, 'device-pack');
+        return;
+      }
+
+      if (!cancelled) {
+        if (offlineFallback) {
+          setVerses(offlineFallback.verses);
+          setChapterError('');
+          if (targetVerse) {
+            const match = offlineFallback.verses.find((v) => v.verse === targetVerse);
+            if (match) {
+              setSelectedVerse(match);
+              window.setTimeout(() => {
+                document.getElementById(`reader-verse-${match.verse}`)?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'center',
+                });
+              }, 80);
             }
-          } else {
-            setVerses([]);
-            setChapterError(err instanceof Error ? err.message : 'Unable to load scripture.');
           }
+        } else {
+          setVerses([]);
+          setChapterError(`Unable to load ${activeBook.name} ${activeChapter}. Please try again.`);
         }
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingChapter(false);
-      });
+      }
+    };
+
+    loadChapter().finally(() => {
+      if (!cancelled) setLoadingChapter(false);
+    });
 
     return () => {
       cancelled = true;
       window.speechSynthesis?.cancel();
       setIsSpeaking(false);
     };
-  }, [activeBookId, activeChapter, translation, subView, initialVerse]);
+  }, [activeBookId, activeChapter, translation, subView, activeBook.name]);
 
   const handleToggleAudio = () => {
     if (!('speechSynthesis' in window)) return;
@@ -183,18 +230,27 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
   };
 
   const handleCompareTranslations = async (v: BibleVerse) => {
-    const targets: TranslationId[] = ['KJV', 'WEB', 'BBE'];
+    const targets: TranslationId[] = ['KJV', 'WEB', 'BBE', 'ASV'];
     const comparisons: { translation: TranslationId; text: string }[] = [];
     for (const t of targets) {
+      let foundText: string | null = null;
       try {
         const r = await fetch(`/api/bible/${v.bookId}/${v.chapter}?translation=${t}`);
         if (r.ok) {
           const data = await safeParseResponseJson(r);
           const match = (data.verses as BibleVerse[]).find((item) => item.verse === v.verse);
-          if (match) comparisons.push({ translation: t, text: match.text });
+          if (match) foundText = match.text;
         }
       } catch {
-        // skip unavailable translation
+        // fallback below
+      }
+      if (!foundText) {
+        const clientVerses = await fetchClientFullBibleChapter(v.bookId, v.chapter, t);
+        const match = clientVerses?.find((item) => item.verse === v.verse);
+        if (match) foundText = match.text;
+      }
+      if (foundText) {
+        comparisons.push({ translation: t, text: foundText });
       }
     }
     setCompareVerses(comparisons);
@@ -210,20 +266,54 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
     }
   };
 
-  const runSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!scriptureQuery.trim()) return;
+  const executeSearch = async (queryInput?: string) => {
+    const trimmed = (queryInput ?? scriptureQuery).trim();
+    if (!trimmed) return;
+    if (queryInput !== undefined) {
+      setScriptureQuery(queryInput);
+    }
     setSearching(true);
+    setHasSearched(true);
+    setLastSearchedQuery(trimmed);
+    setSearchError('');
+
     try {
-      const r = await fetch(
-        `/api/bible/search?q=${encodeURIComponent(scriptureQuery)}&translation=${translation}`
-      );
-      const data = await safeParseResponseJson(r);
-      setSearchResults(data.results || []);
-      setAiSearchMatches(data.aiMatches || []);
+      let apiHandled = false;
+      try {
+        const r = await fetch(
+          `/api/bible/search?q=${encodeURIComponent(trimmed)}&translation=${translation}`
+        );
+        const data = await safeParseResponseJson(r);
+        if (r.ok) {
+          const direct = Array.isArray(data.results) ? (data.results as BibleVerse[]) : [];
+          const topics = Array.isArray(data.aiMatches) ? data.aiMatches : [];
+          if (direct.length > 0 || topics.length > 0) {
+            setSearchResults(direct);
+            setAiSearchMatches(topics);
+            apiHandled = true;
+          }
+        }
+      } catch {
+        // Fallback to offline client Bible search below
+      }
+
+      if (!apiHandled) {
+        const offlineHits = await searchClientFullBible(trimmed, translation, 25);
+        setSearchResults(offlineHits);
+        setAiSearchMatches([]);
+      }
+    } catch {
+      setSearchError('Unable to complete search right now. Please try another verse or keyword.');
+      setSearchResults([]);
+      setAiSearchMatches([]);
     } finally {
       setSearching(false);
     }
+  };
+
+  const runSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await executeSearch();
   };
 
   const isChapterCompleted = completedChapters.includes(`${activeBookId}:${activeChapter}`);
@@ -544,7 +634,7 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
           <div>
             <h1 className="text-2xl font-bold text-[#103B2D] dark:text-[#F6F1E6]">Search Scripture</h1>
             <p className="text-sm text-[#4C5B53] dark:text-[#B8C8BE]">
-              Search by reference (e.g., John 3:16), keyword (shepherd), or natural question (“Where does Jesus talk about forgiveness?”)
+              Search by reference (e.g., John 3:16, Genesis 1:1-3), book (Song of Solomon 2:1, Obadiah), keyword (shepherd), or natural question.
             </p>
           </div>
           <form onSubmit={runSearch} className="flex gap-2">
@@ -552,32 +642,76 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
               type="text"
               value={scriptureQuery}
               onChange={(e) => setScriptureQuery(e.target.value)}
-              placeholder="Try: John 3:16, shepherd, or Where does Jesus talk about forgiveness?"
+              placeholder="Try: John 3:16, Song of Solomon 2:1, shepherd, or Where does Jesus talk about forgiveness?"
               className="flex-1 px-4 py-3 rounded-xl border border-[#103B2D]/20 dark:border-[#D5AD59]/25 bg-[#FFFDF8] dark:bg-[#103B2D] text-sm"
             />
             <button
               type="submit"
-              disabled={searching}
-              className="px-5 py-3 rounded-xl bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+              disabled={searching || !scriptureQuery.trim()}
+              className="px-5 py-3 rounded-xl bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Search className="w-4 h-4" />
               <span>{searching ? 'Searching…' : 'Search'}</span>
             </button>
           </form>
 
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-[#4C5B53] dark:text-[#B8C8BE]">Examples:</span>
+            {[
+              'John 3:16',
+              'Song of Solomon 2:1',
+              'Genesis 1:1-3',
+              'shepherd',
+              'Where does Jesus talk about forgiveness?',
+              'Obadiah',
+            ].map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => executeSearch(sample)}
+                className="px-2.5 py-1 rounded-md border border-[#103B2D]/18 dark:border-[#D5AD59]/25 bg-[#FFFDF8] dark:bg-[#103B2D] text-xs font-medium hover:border-[#D5AD59] cursor-pointer"
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
+
+          {searchError && (
+            <div className="rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50/70 dark:bg-red-950/30 p-4 text-xs text-red-700 dark:text-red-300">
+              {searchError}
+            </div>
+          )}
+
+          {searching && (
+            <div className="rounded-xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-5 text-xs text-[#4C5B53] dark:text-[#DCE8DF]">
+              Searching all 66 books ({translation})…
+            </div>
+          )}
+
+          {!searching && hasSearched && searchResults.length === 0 && aiSearchMatches.length === 0 && !searchError && (
+            <div className="rounded-xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-5 space-y-2 text-xs">
+              <div className="font-semibold text-[#103B2D] dark:text-[#F6F1E6]">
+                No Scripture matches found for “{lastSearchedQuery}”.
+              </div>
+              <p className="text-[#4C5B53] dark:text-[#B8C8BE]">
+                Try a Bible book and chapter (e.g., Psalm 23 or Romans 8:28), a specific keyword (grace, peace, covenant), or click one of the example searches above.
+              </p>
+            </div>
+          )}
+
           {searchResults.length > 0 && (
             <div className="space-y-3">
               <h2 className="text-sm font-semibold text-[#4C5B53] dark:text-[#D5AD59]">
-                Scripture Matches ({translation})
+                Scripture Matches ({searchResults.length} in {translation})
               </h2>
               {searchResults.map((v) => (
                 <button
                   key={`${v.bookId}-${v.chapter}-${v.verse}`}
                   type="button"
                   onClick={() => {
+                    pendingTargetVerseRef.current = v.verse;
                     setActiveBookId(v.bookId);
                     setActiveChapter(v.chapter);
-                    setSelectedVerse(v);
                     setSubView('reader');
                   }}
                   className="w-full text-left rounded-xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-5 hover:border-[#D5AD59] cursor-pointer"
@@ -596,13 +730,14 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
           {aiSearchMatches.length > 0 && (
             <div className="space-y-3">
               <h2 className="text-sm font-semibold text-[#4C5B53] dark:text-[#D5AD59]">
-                Topic & Question Passages
+                Topic & Question Passages ({aiSearchMatches.length})
               </h2>
               {aiSearchMatches.map((m, idx) => (
                 <button
                   key={`${m.reference}-${idx}`}
                   type="button"
                   onClick={() => {
+                    pendingTargetVerseRef.current = m.verse || null;
                     setActiveBookId(m.bookId);
                     setActiveChapter(m.chapter);
                     setSubView('reader');
@@ -693,6 +828,7 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
                   return (
                     <div
                       key={v.verse}
+                      id={`reader-verse-${v.verse}`}
                       role="button"
                       tabIndex={0}
                       onClick={() => {
@@ -985,6 +1121,18 @@ export const BibleReaderModule: React.FC<BibleReaderModuleProps> = ({
                       key={bm.id}
                       type="button"
                       onClick={() => {
+                        pendingTargetVerseRef.current = bm.verse;
+                        if (bm.bookId === activeBookId && bm.chapter === activeChapter) {
+                          const match = verses.find((v) => v.verse === bm.verse);
+                          if (match) {
+                            setSelectedVerse(match);
+                            document.getElementById(`reader-verse-${match.verse}`)?.scrollIntoView({
+                              behavior: 'smooth',
+                              block: 'center',
+                            });
+                            return;
+                          }
+                        }
                         setActiveBookId(bm.bookId);
                         setActiveChapter(bm.chapter);
                       }}

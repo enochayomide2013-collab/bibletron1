@@ -229,9 +229,85 @@ export const BCModule: React.FC<BCModuleProps> = ({
   // Profile edit state
   const [bioDraft, setBioDraft] = useState(bc.profile.bio);
 
+  // BC Admin lock gate (token held in React memory only)
+  const [adminToken, setAdminToken] = useState('');
+  const [adminPasswordDraft, setAdminPasswordDraft] = useState('');
+  const [adminError, setAdminError] = useState('');
+  const [adminUnlocking, setAdminUnlocking] = useState(false);
+  const [adminOverview, setAdminOverview] = useState<{
+    stats: {
+      booksCount: number;
+      quizQuestionsCount: number;
+      coursesCount: number;
+      videosCount: number;
+      bcGroupsCount: number;
+      bcPostsCount: number;
+      openReportsCount: number;
+      aiConversationsCount: number;
+    };
+    auditLogs: { id: string; actor: string; action: string; module: string; timestamp: string }[];
+  } | null>(null);
+
   const flashNotice = (msg: string) => {
     setStatusNotice(msg);
     setTimeout(() => setStatusNotice(''), 3200);
+  };
+
+  const loadAdminOverview = async (token: string) => {
+    try {
+      const r = await fetch('/api/admin/overview', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (r.status === 401) {
+        setAdminToken('');
+        setAdminOverview(null);
+        setAdminError('Administrator session expired. Please unlock again.');
+        return;
+      }
+      const d = await safeParseResponseJson(r);
+      if (r.ok && d.stats) {
+        setAdminOverview({
+          stats: d.stats,
+          auditLogs: Array.isArray(d.auditLogs) ? d.auditLogs : [],
+        });
+      }
+    } catch {
+      // Transient fetch issue
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'admin' && adminToken) {
+      loadAdminOverview(adminToken);
+    }
+  }, [activeTab, adminToken]);
+
+  const handleUnlockAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminPasswordDraft.trim() || adminUnlocking) return;
+    setAdminUnlocking(true);
+    setAdminError('');
+    try {
+      const r = await fetch('/api/admin/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: adminPasswordDraft }),
+      });
+      const d = await safeParseResponseJson(r);
+      if (!r.ok || !d.ok || !d.token) {
+        setAdminError(d.error || 'Incorrect administrator password.');
+        return;
+      }
+      const tokenStr = String(d.token);
+      setAdminToken(tokenStr);
+      setAdminPasswordDraft('');
+      setAdminError('');
+      await loadAdminOverview(tokenStr);
+    } catch {
+      setAdminError('Unable to verify administrator password right now. Please try again.');
+    } finally {
+      setAdminUnlocking(false);
+    }
   };
 
   // Real-time WebSocket connection on /ws/bc
@@ -2517,7 +2593,7 @@ export const BCModule: React.FC<BCModuleProps> = ({
                     <div className="space-y-2 pt-1">
                       {post.poll.options.map((opt) => {
                         const pct = totalVotes > 0 ? Math.round((opt.votes.length / totalVotes) * 100) : 0;
-                        const voted = opt.votes.includes(userId);
+                        const voted = opt.votes.includes(effectiveUserId) || opt.votes.includes(userId);
                         return (
                           <button
                             key={opt.id}
@@ -2526,7 +2602,11 @@ export const BCModule: React.FC<BCModuleProps> = ({
                               const r = await fetch(`/api/bc/posts/${post.id}/vote`, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ optionId: opt.id }),
+                                body: JSON.stringify({
+                                  optionId: opt.id,
+                                  senderId: effectiveUserId,
+                                  senderName: effectiveUserName,
+                                }),
                               });
                               const d = await safeParseResponseJson(r);
                               if (d.bc) onBCChange(d.bc);
@@ -2552,7 +2632,9 @@ export const BCModule: React.FC<BCModuleProps> = ({
                     <div className="flex flex-wrap items-center gap-2">
                       {(['❤️', '🙏', '📖'] as const).map((emoji) => {
                         const count = (post.reactions[emoji] || []).length;
-                        const active = (post.reactions[emoji] || []).includes(userId);
+                        const active =
+                          (post.reactions[emoji] || []).includes(effectiveUserId) ||
+                          (post.reactions[emoji] || []).includes(userId);
                         return (
                           <button
                             key={emoji}
@@ -2561,7 +2643,11 @@ export const BCModule: React.FC<BCModuleProps> = ({
                               const r = await fetch(`/api/bc/posts/${post.id}/react`, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ emoji }),
+                                body: JSON.stringify({
+                                  emoji,
+                                  senderId: effectiveUserId,
+                                  senderName: effectiveUserName,
+                                }),
                               });
                               const d = await safeParseResponseJson(r);
                               if (d.bc) onBCChange(d.bc);
@@ -2591,7 +2677,14 @@ export const BCModule: React.FC<BCModuleProps> = ({
                       <button
                         type="button"
                         onClick={async () => {
-                          const r = await fetch(`/api/bc/posts/${post.id}/bookmark`, { method: 'POST' });
+                          const r = await fetch(`/api/bc/posts/${post.id}/bookmark`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              senderId: effectiveUserId,
+                              senderName: effectiveUserName,
+                            }),
+                          });
                           const d = await safeParseResponseJson(r);
                           if (d.bc) onBCChange(d.bc);
                         }}
@@ -3148,7 +3241,11 @@ export const BCModule: React.FC<BCModuleProps> = ({
                         const r = await fetch(`/api/bc/events/${ev.id}/rsvp`, {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ status: 'going' }),
+                          body: JSON.stringify({
+                            status: 'going',
+                            senderId: effectiveUserId,
+                            senderName: effectiveUserName,
+                          }),
                         });
                         const d = await safeParseResponseJson(r);
                         if (d.bc) onBCChange(d.bc);
@@ -3167,7 +3264,11 @@ export const BCModule: React.FC<BCModuleProps> = ({
                         const r = await fetch(`/api/bc/events/${ev.id}/rsvp`, {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ status: 'interested' }),
+                          body: JSON.stringify({
+                            status: 'interested',
+                            senderId: effectiveUserId,
+                            senderName: effectiveUserName,
+                          }),
                         });
                         const d = await safeParseResponseJson(r);
                         if (d.bc) onBCChange(d.bc);
@@ -3375,15 +3476,81 @@ export const BCModule: React.FC<BCModuleProps> = ({
       )}
 
       {/* TAB 7: BC ADMIN CONSOLE */}
-      {activeTab === 'admin' && (
-        <div className="space-y-5">
-          <div className="rounded-2xl border border-[#103B2D]/15 dark:border-[#D5AD59]/25 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 space-y-2">
-            <div className="text-xs font-semibold text-[#D5AD59]">
-              BC Admin Console · Safety, Moderation & Community Health
+      {activeTab === 'admin' && !adminToken && (
+        <div className="max-w-md mx-auto py-8">
+          <div className="rounded-2xl border border-[#103B2D]/15 dark:border-[#D5AD59]/25 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 sm:p-8 space-y-5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#D5AD59]">
+              <Lock className="w-4 h-4" />
+              <span>Protected Console</span>
             </div>
-            <h2 className="text-xl font-bold text-[#103B2D] dark:text-[#F6F1E6]">
-              Governance Overview
-            </h2>
+            <div>
+              <h2 className="text-xl font-bold text-[#103B2D] dark:text-[#F6F1E6]">
+                BC Admin Access
+              </h2>
+              <p className="mt-1 text-xs text-[#4C5B53] dark:text-[#DCE8DF] leading-relaxed">
+                Enter your administrator password to open moderation controls, safety reports, and governance logs.
+              </p>
+            </div>
+            <form onSubmit={handleUnlockAdmin} className="space-y-4">
+              <div>
+                <label htmlFor="bc-admin-password" className="block text-xs font-semibold mb-1.5">
+                  Administrator Password
+                </label>
+                <input
+                  id="bc-admin-password"
+                  type="password"
+                  value={adminPasswordDraft}
+                  onChange={(e) => {
+                    setAdminPasswordDraft(e.target.value);
+                    if (adminError) setAdminError('');
+                  }}
+                  placeholder="Password"
+                  autoComplete="current-password"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#103B2D]/20 dark:border-[#D5AD59]/25 bg-transparent text-sm"
+                />
+              </div>
+              {adminError && (
+                <p className="text-xs font-medium text-red-600 dark:text-red-300">{adminError}</p>
+              )}
+              <button
+                type="submit"
+                disabled={adminUnlocking || !adminPasswordDraft.trim()}
+                className="w-full py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <ShieldAlert className="w-4 h-4" />
+                <span>{adminUnlocking ? 'Verifying…' : 'Unlock BC Admin'}</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'admin' && adminToken && (
+        <div className="space-y-5">
+          <div className="rounded-2xl border border-[#103B2D]/15 dark:border-[#D5AD59]/25 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-semibold text-[#D5AD59]">
+                  BC Admin Console · Safety, Moderation & Community Health
+                </div>
+                <h2 className="mt-1 text-xl font-bold text-[#103B2D] dark:text-[#F6F1E6]">
+                  Governance Overview
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminToken('');
+                  setAdminOverview(null);
+                  setAdminPasswordDraft('');
+                  setAdminError('');
+                }}
+                className="px-3.5 py-2 rounded-lg border border-[#103B2D]/20 dark:border-[#D5AD59]/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Lock Admin</span>
+              </button>
+            </div>
             <p className="text-xs text-[#4C5B53] dark:text-[#DCE8DF]">
               Privacy safeguard: Administrators do not have unrestricted access to private direct messages. Moderation reviews apply strictly to submitted safety reports and logged administrative actions.
             </p>
@@ -3406,6 +3573,25 @@ export const BCModule: React.FC<BCModuleProps> = ({
               </div>
             ))}
           </div>
+
+          {adminOverview?.stats && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { label: 'Bible Books Indexed', val: adminOverview.stats.booksCount },
+                { label: 'Quiz Bank Questions', val: adminOverview.stats.quizQuestionsCount },
+                { label: 'Academy Courses', val: adminOverview.stats.coursesCount },
+                { label: 'AI Study Threads', val: adminOverview.stats.aiConversationsCount },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-4"
+                >
+                  <div className="text-xs text-[#4C5B53] dark:text-[#B8C8BE]">{item.label}</div>
+                  <div className="mt-1 text-xl font-bold font-mono-num">{item.val}</div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="rounded-2xl border border-[#103B2D]/15 dark:border-[#D5AD59]/25 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 space-y-4">
             <h3 className="text-base font-bold">Safety Reports Queue</h3>
@@ -3433,11 +3619,21 @@ export const BCModule: React.FC<BCModuleProps> = ({
                           onClick={async () => {
                             const r = await fetch(`/api/bc/reports/${rep.id}`, {
                               method: 'PATCH',
-                              headers: { 'Content-Type': 'application/json' },
+                              headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${adminToken}`,
+                              },
                               body: JSON.stringify({ status: 'resolved', resolutionNote: 'Actioned by BC Moderator' }),
                             });
+                            if (r.status === 401) {
+                              setAdminToken('');
+                              setAdminOverview(null);
+                              setAdminError('Administrator session expired. Please unlock again.');
+                              return;
+                            }
                             const d = await safeParseResponseJson(r);
                             if (d.bc) onBCChange(d.bc);
+                            await loadAdminOverview(adminToken);
                           }}
                           className="px-3 py-1.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
@@ -3448,11 +3644,21 @@ export const BCModule: React.FC<BCModuleProps> = ({
                           onClick={async () => {
                             const r = await fetch(`/api/bc/reports/${rep.id}`, {
                               method: 'PATCH',
-                              headers: { 'Content-Type': 'application/json' },
+                              headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${adminToken}`,
+                              },
                               body: JSON.stringify({ status: 'dismissed', resolutionNote: 'No violation found' }),
                             });
+                            if (r.status === 401) {
+                              setAdminToken('');
+                              setAdminOverview(null);
+                              setAdminError('Administrator session expired. Please unlock again.');
+                              return;
+                            }
                             const d = await safeParseResponseJson(r);
                             if (d.bc) onBCChange(d.bc);
+                            await loadAdminOverview(adminToken);
                           }}
                           className="px-3 py-1.5 rounded-lg border border-[#103B2D]/20 font-semibold cursor-pointer"
                         >
@@ -3465,6 +3671,24 @@ export const BCModule: React.FC<BCModuleProps> = ({
               </div>
             )}
           </div>
+
+          {adminOverview && adminOverview.auditLogs.length > 0 && (
+            <div className="rounded-2xl border border-[#103B2D]/15 dark:border-[#D5AD59]/25 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 space-y-3">
+              <h3 className="text-base font-bold">Recent Audit Logs</h3>
+              <div className="divide-y divide-[#103B2D]/10 dark:divide-[#D5AD59]/15 text-xs">
+                {adminOverview.auditLogs.map((log) => (
+                  <div key={log.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="font-semibold">{log.actor}</span> · {log.action}
+                    </div>
+                    <div className="text-[#4C5B53] dark:text-[#B8C8BE] font-mono-num">
+                      {log.module} · {new Date(log.timestamp).toLocaleString()}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

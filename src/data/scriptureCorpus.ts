@@ -1,5 +1,5 @@
 import { BOOK_MAP } from './bibleBooks.ts';
-import { BibleVerse, TranslationId } from '../types/bibletron.ts';
+import type { BibleVerse, TranslationId } from '../types/bibletron.ts';
 
 type VersePair = { verse: number; kjv: string; web: string };
 

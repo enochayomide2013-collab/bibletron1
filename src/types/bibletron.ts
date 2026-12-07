@@ -129,18 +129,32 @@ export type QuizQuestionType =
 export interface QuizQuestionClient {
   id: string;
   type: QuizQuestionType;
+  testament?: 'old' | 'new';
   difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   points: number;
   topic: string;
   prompt: string;
   options: string[];
   referenceHint?: string;
+  verified?: boolean;
 }
 
 export interface QuizQuestionServer extends QuizQuestionClient {
   correctIndex: number;
   explanation: string;
   scriptureReference: ScriptureReference;
+}
+
+export interface DailyQuizRecord {
+  quizId: string;
+  date: string;
+  status: 'verified';
+  source: 'ai_verified' | 'scripture_verified' | 'hybrid_verified';
+  oldTestamentCount: number;
+  newTestamentCount: number;
+  verifiedAt: string;
+  notice?: string;
+  questions: QuizQuestionServer[];
 }
 
 export interface QuizSubmissionResult {
@@ -735,6 +749,8 @@ export interface AppStatePayload {
   quizHistory: QuizAttemptSummary[];
   gameProgress: Record<string, GameProgress>;
   completedLessons: string[];
+  generatedCourseLessons?: Record<string, AcademyLesson[]>;
+  academyCourses?: AcademyCourse[];
   completedMissions: string[];
   conversations: AIConversation[];
   fellowshipRooms: FellowshipRoom[];

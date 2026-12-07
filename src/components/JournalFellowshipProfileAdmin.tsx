@@ -8,6 +8,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { safeParseResponseJson } from '../utils/safeJson.ts';
+import { BOOK_MAP } from '../data/bibleBooks.ts';
 import {
   AppStatePayload,
   JournalEntry,
@@ -54,6 +55,11 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
   const [jAttached, setJAttached] = useState<JournalEntry['attachedVerse'] | undefined>(undefined);
 
   const [displayNameEdit, setDisplayNameEdit] = useState(state.user.displayName);
+  const [savedNameMsg, setSavedNameMsg] = useState('');
+
+  useEffect(() => {
+    setDisplayNameEdit(state.user.displayName);
+  }, [state.user.displayName]);
 
   useEffect(() => {
     if (draftJournalVerse) {
@@ -230,7 +236,9 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
                   onClick={() =>
                     onOpenReference({
                       bookId: entry.attachedVerse!.bookId,
-                      bookName: entry.attachedVerse!.reference.split(' ')[0],
+                      bookName:
+                        BOOK_MAP[entry.attachedVerse!.bookId]?.name ||
+                        entry.attachedVerse!.reference.replace(/\s+\d+:\d+.*$/, ''),
                       chapter: entry.attachedVerse!.chapter,
                       verseStart: entry.attachedVerse!.verse,
                       label: entry.attachedVerse!.reference,
@@ -323,10 +331,15 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
                 />
                 <button
                   type="button"
-                  onClick={() => onUpdatePreferences({ displayName: displayNameEdit })}
+                  onClick={async () => {
+                    const nextName = displayNameEdit.trim() || state.user.displayName;
+                    await onUpdatePreferences({ displayName: nextName });
+                    setSavedNameMsg('Saved');
+                    setTimeout(() => setSavedNameMsg(''), 2000);
+                  }}
                   className="px-3 py-2 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-xs font-semibold cursor-pointer"
                 >
-                  Save
+                  {savedNameMsg || 'Save'}
                 </button>
               </div>
             </div>

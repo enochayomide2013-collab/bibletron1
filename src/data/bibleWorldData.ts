@@ -1,4 +1,4 @@
-import {
+import type {
   BiblicalCharacter,
   BiblicalEvent,
   BiblicalLocation,

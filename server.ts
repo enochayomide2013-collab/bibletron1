@@ -1,5 +1,7 @@
 import 'dotenv/config';
-import express, { NextFunction, Request, Response } from 'express';
+import express from 'express';
+import type { NextFunction, Request, Response } from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
@@ -27,6 +29,12 @@ import {
   DISCOVERY_MISSIONS,
 } from './src/data/bibleWorldData.ts';
 import {
+  VERIFIED_NT_QUIZ_POOL,
+  VERIFIED_OT_QUIZ_POOL,
+} from './src/data/dailyQuizBank.ts';
+import type {
+  AcademyCourse,
+  AcademyLesson,
   AIConversation,
   AIMessage,
   AIMode,
@@ -40,6 +48,7 @@ import {
   BCReportItem,
   BibleVerse,
   BookmarkItem,
+  DailyQuizRecord,
   GameProgress,
   HighlightItem,
   JournalEntry,
@@ -48,6 +57,8 @@ import {
   PrayerEntry,
   QuizAttemptSummary,
   QuizQuestionClient,
+  QuizQuestionServer,
+  ScriptureReference,
   TranslationId,
 } from './src/types/bibletron.ts';
 
@@ -55,7 +66,56 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const STORE_PATH = path.resolve(__dirname, '.bibletron-store.json');
 
+const ADMIN_SIGNING_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+
+function sha256Buffer(val: string): Buffer {
+  return crypto.createHash('sha256').update(val, 'utf8').digest();
+}
+
+function verifyAdminPassword(candidate: string): boolean {
+  const expected = process.env.BADMIN_PASSWORD || '2013';
+  return crypto.timingSafeEqual(sha256Buffer(candidate), sha256Buffer(expected));
+}
+
+function issueAdminToken(): string {
+  const payload = Buffer.from(
+    JSON.stringify({ role: 'badmin', exp: Date.now() + 4 * 60 * 60 * 1000 }),
+    'utf8'
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', ADMIN_SIGNING_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function isValidAdminToken(authHeader?: string): boolean {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  const token = authHeader.slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', ADMIN_SIGNING_SECRET)
+    .update(payload)
+    .digest('base64url');
+  const a = Buffer.from(sig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      role?: string;
+      exp?: number;
+    };
+    return parsed.role === 'badmin' && typeof parsed.exp === 'number' && parsed.exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+
 interface ServerStore extends AppStatePayload {
+  dailyQuizzes?: Record<string, DailyQuizRecord>;
+  generatedCourseLessons?: Record<string, AcademyLesson[]>;
   auditLogs: { id: string; actor: string; action: string; module: string; timestamp: string }[];
   reports: { id: string; roomId: string; postId: string; reason: string; status: 'open' | 'reviewed'; createdAt: string }[];
 }
@@ -164,6 +224,8 @@ function createInitialStore(): ServerStore {
     quizHistory: [],
     gameProgress: initialGames,
     completedLessons: [],
+    generatedCourseLessons: {},
+    dailyQuizzes: {},
     completedMissions: [],
     conversations: [],
     fellowshipRooms: INITIAL_FELLOWSHIP_ROOMS,
@@ -378,6 +440,12 @@ function loadStore(): ServerStore {
         const nextStore: ServerStore = {
           ...parsed,
           completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions : [],
+          generatedCourseLessons:
+            parsed.generatedCourseLessons && typeof parsed.generatedCourseLessons === 'object'
+              ? parsed.generatedCourseLessons
+              : {},
+          dailyQuizzes:
+            parsed.dailyQuizzes && typeof parsed.dailyQuizzes === 'object' ? parsed.dailyQuizzes : {},
           bc: hydratedBC,
         };
         if (changed) {
@@ -408,6 +476,263 @@ function saveStore() {
 
 const chapterCache = new Map<string, BibleVerse[]>();
 
+type CompactBibleData = Record<string, [number, string][][]>;
+const fullBibleCache = new Map<TranslationId, CompactBibleData>();
+
+function loadFullBibleTranslation(translation: TranslationId): CompactBibleData | null {
+  const validTrans: TranslationId =
+    translation === 'WEB' || translation === 'BBE' || translation === 'ASV' ? translation : 'KJV';
+  if (fullBibleCache.has(validTrans)) {
+    return fullBibleCache.get(validTrans)!;
+  }
+  const candidates = [
+    path.resolve(__dirname, 'public', 'bibles', `${validTrans}.json`),
+    path.resolve(__dirname, 'dist', 'bibles', `${validTrans}.json`),
+  ];
+  for (const filePath of candidates) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, 'utf-8');
+        const parsed = JSON.parse(raw) as CompactBibleData;
+        fullBibleCache.set(validTrans, parsed);
+        return parsed;
+      }
+    } catch (err) {
+      console.warn(`Could not read Bible corpus ${filePath}:`, err);
+    }
+  }
+  return null;
+}
+
+function getFullBibleChapter(
+  bookId: string,
+  bookName: string,
+  chapter: number,
+  translation: TranslationId
+): BibleVerse[] | null {
+  const upperId = bookId.toUpperCase();
+  const corpus = loadFullBibleTranslation(translation);
+  if (corpus && Array.isArray(corpus[upperId])) {
+    const chapVerses = corpus[upperId][chapter - 1];
+    if (Array.isArray(chapVerses) && chapVerses.length > 0) {
+      return chapVerses.map(([verseNum, text]) => ({
+        translationId: translation,
+        bookId: upperId,
+        bookName,
+        chapter,
+        verse: verseNum,
+        text,
+        reference: `${bookName} ${chapter}:${verseNum}`,
+      }));
+    }
+  }
+  return getBuiltinChapter(upperId, bookName, chapter, translation);
+}
+
+const SEARCH_STOP_WORDS = new Set([
+  'where', 'does', 'did', 'do', 'what', 'how', 'when', 'why', 'who', 'which', 'whom',
+  'talk', 'talks', 'talking', 'speak', 'speaks', 'spoke', 'say', 'says', 'said',
+  'teach', 'teaches', 'taught', 'bible', 'scripture', 'verse', 'verses', 'chapter',
+  'find', 'search', 'show', 'tell', 'mean', 'about', 'the', 'and', 'for', 'with',
+  'from', 'that', 'this', 'those', 'these', 'into', 'upon', 'have', 'has', 'had',
+  'are', 'was', 'were', 'will', 'would', 'can', 'could', 'should', 'jesus', 'god',
+]);
+
+function findBookByQuery(rawBook: string) {
+  const clean = rawBook.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!clean) return undefined;
+  if (clean === 'psalm' || clean === 'ps' || clean === 'psa') return BOOK_MAP.PSA;
+  if (clean === 'song of songs' || clean === 'song' || clean === 'sos') return BOOK_MAP.SNG;
+  return (
+    BIBLE_BOOKS.find((b) => b.name.toLowerCase() === clean) ||
+    BIBLE_BOOKS.find((b) => b.bookId.toLowerCase() === clean) ||
+    BIBLE_BOOKS.find((b) => b.name.toLowerCase().startsWith(clean))
+  );
+}
+
+function searchFullBible(
+  query: string,
+  translation: TranslationId,
+  limit = 25
+): BibleVerse[] {
+  const cleanQuery = query.trim();
+  const qLower = cleanQuery.toLowerCase();
+  if (!qLower) return [];
+  const corpus = loadFullBibleTranslation(translation);
+  if (!corpus) {
+    return searchBuiltinScripture(query, translation);
+  }
+
+  const rawTokens = qLower
+    .replace(/[^\w\s]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length >= 3);
+  const meaningfulTokens = rawTokens.filter((t) => !SEARCH_STOP_WORDS.has(t));
+  const keywords = meaningfulTokens.length > 0 ? meaningfulTokens : rawTokens;
+  const expandedKeywords = keywords.map((k) =>
+    k === 'forgiveness' ? 'forgiv' : k === 'salvation' ? 'sav' : k === 'prayer' ? 'pray' : k
+  );
+
+  const exactHits: BibleVerse[] = [];
+  const scoredHits: { score: number; verse: BibleVerse }[] = [];
+
+  for (const book of BIBLE_BOOKS) {
+    const chapters = corpus[book.bookId];
+    if (!chapters) continue;
+    for (let cIdx = 0; cIdx < chapters.length; cIdx++) {
+      const verses = chapters[cIdx];
+      for (let vIdx = 0; vIdx < verses.length; vIdx++) {
+        const [verseNum, text] = verses[vIdx];
+        const lower = text.toLowerCase();
+        if (lower.includes(qLower)) {
+          exactHits.push({
+            translationId: translation,
+            bookId: book.bookId,
+            bookName: book.name,
+            chapter: cIdx + 1,
+            verse: verseNum,
+            text,
+            reference: `${book.name} ${cIdx + 1}:${verseNum}`,
+          });
+          if (exactHits.length >= limit) return exactHits;
+        } else if (expandedKeywords.length > 0) {
+          let matchScore = 0;
+          for (const kw of expandedKeywords) {
+            if (lower.includes(kw)) matchScore += 1;
+          }
+          if (matchScore > 0) {
+            const gospelBoost =
+              qLower.includes('jesus') && ['MAT', 'MRK', 'LUK', 'JHN'].includes(book.bookId) ? 1.5 : 0;
+            scoredHits.push({
+              score: matchScore + gospelBoost,
+              verse: {
+                translationId: translation,
+                bookId: book.bookId,
+                bookName: book.name,
+                chapter: cIdx + 1,
+                verse: verseNum,
+                text,
+                reference: `${book.name} ${cIdx + 1}:${verseNum}`,
+              },
+            });
+          }
+        }
+      }
+    }
+  }
+
+  scoredHits.sort((a, b) => b.score - a.score);
+  return [...exactHits, ...scoredHits.map((s) => s.verse)].slice(0, limit);
+}
+
+const VERIFIED_TOPIC_PASSAGES: {
+  keywords: string[];
+  bookId: string;
+  chapter: number;
+  verse: number;
+  summary: string;
+}[] = [
+  {
+    keywords: ['forgive', 'forgiveness', 'mercy', 'pardon'],
+    bookId: 'MAT',
+    chapter: 6,
+    verse: 14,
+    summary: 'Jesus teaches in the Sermon on the Mount about forgiving others as God forgives.',
+  },
+  {
+    keywords: ['forgive', 'forgiveness', 'seventy', 'seven', 'brother'],
+    bookId: 'MAT',
+    chapter: 18,
+    verse: 21,
+    summary: 'Jesus tells Peter to forgive generously without keeping count.',
+  },
+  {
+    keywords: ['forgive', 'forgiveness', 'grace', 'kindness'],
+    bookId: 'EPH',
+    chapter: 4,
+    verse: 32,
+    summary: 'Paul encourages believers to be kind, tenderhearted, and forgiving.',
+  },
+  {
+    keywords: ['love', 'salvation', 'eternal', 'world', 'believe'],
+    bookId: 'JHN',
+    chapter: 3,
+    verse: 16,
+    summary: 'Jesus explains God’s love for the world and the gift of eternal life.',
+  },
+  {
+    keywords: ['shepherd', 'comfort', 'peace', 'fear', 'rest'],
+    bookId: 'PSA',
+    chapter: 23,
+    verse: 1,
+    summary: 'David reflects on the Lord as a guiding, caring shepherd.',
+  },
+  {
+    keywords: ['anxiety', 'anxious', 'worry', 'peace', 'prayer'],
+    bookId: 'PHP',
+    chapter: 4,
+    verse: 6,
+    summary: 'Encouragement to bring every concern to God in prayer with thanksgiving.',
+  },
+  {
+    keywords: ['wisdom', 'ask', 'guidance', 'decisions'],
+    bookId: 'JAS',
+    chapter: 1,
+    verse: 5,
+    summary: 'Promise that anyone lacking wisdom may ask God generously.',
+  },
+  {
+    keywords: ['strength', 'wait', 'tired', 'weary', 'hope', 'renew'],
+    bookId: 'ISA',
+    chapter: 40,
+    verse: 31,
+    summary: 'Those who wait upon the Lord renew their strength like eagles.',
+  },
+  {
+    keywords: ['trust', 'guidance', 'path', 'understanding', 'heart'],
+    bookId: 'PRO',
+    chapter: 3,
+    verse: 5,
+    summary: 'Trust in the Lord with all your heart rather than leaning on your own understanding.',
+  },
+  {
+    keywords: ['love', 'hope', 'good', 'purpose'],
+    bookId: 'ROM',
+    chapter: 8,
+    verse: 28,
+    summary: 'All things work together for good for those who love God.',
+  },
+];
+
+function findTopicPassagesLocal(query: string, translation: TranslationId) {
+  const qLower = query.toLowerCase();
+  const hits: {
+    reference: string;
+    bookId: string;
+    bookName: string;
+    chapter: number;
+    verse: number;
+    summary: string;
+  }[] = [];
+  for (const item of VERIFIED_TOPIC_PASSAGES) {
+    if (item.keywords.some((kw) => qLower.includes(kw))) {
+      const book = BOOK_MAP[item.bookId];
+      if (!book) continue;
+      const chapVerses = getFullBibleChapter(book.bookId, book.name, item.chapter, translation) || [];
+      const verseObj = chapVerses.find((v) => v.verse === item.verse);
+      hits.push({
+        reference: `${book.name} ${item.chapter}:${item.verse}`,
+        bookId: book.bookId,
+        bookName: book.name,
+        chapter: item.chapter,
+        verse: item.verse,
+        summary: verseObj ? `${item.summary} “${verseObj.text}”` : item.summary,
+      });
+    }
+  }
+  return hits.slice(0, 4);
+}
+
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -423,6 +748,186 @@ function getGeminiClient(): GoogleGenAI | null {
   });
 }
 
+function extractFriendlyGeminiError(err: unknown): { status: number; message: string; isTransient: boolean } {
+  const raw = err instanceof Error ? err.message : String(err || '');
+  let parsedCode = 502;
+  let parsedStatus = '';
+  let innerMsg = raw;
+
+  try {
+    const obj = JSON.parse(raw);
+    const errObj = obj?.error || obj;
+    if (typeof errObj?.code === 'number') parsedCode = errObj.code;
+    if (typeof errObj?.status === 'string') parsedStatus = errObj.status;
+    if (typeof errObj?.message === 'string') innerMsg = errObj.message;
+  } catch {
+    // Keep raw message if not JSON
+  }
+
+  const lower = `${innerMsg} ${parsedStatus}`.toLowerCase();
+  if (parsedCode === 503 || lower.includes('unavailable') || lower.includes('high demand')) {
+    return {
+      status: 503,
+      message: 'The AI service is temporarily experiencing high demand. Please wait a moment and try again.',
+      isTransient: true,
+    };
+  }
+  if (parsedCode === 429 || lower.includes('resource_exhausted') || lower.includes('quota')) {
+    return {
+      status: 429,
+      message: 'AI usage limit reached briefly. Please try again in a moment.',
+      isTransient: true,
+    };
+  }
+  if (parsedCode === 400 || parsedCode === 403 || lower.includes('api_key') || lower.includes('permission')) {
+    return {
+      status: 503,
+      message: 'AI configuration needs attention in Settings > Secrets.',
+      isTransient: false,
+    };
+  }
+  return {
+    status: 502,
+    message: innerMsg || 'Unable to reach AI service right now.',
+    isTransient: false,
+  };
+}
+
+async function generateContentWithRetry(
+  ai: GoogleGenAI,
+  params: Omit<Parameters<GoogleGenAI['models']['generateContent']>[0], 'model'> & { model?: string }
+) {
+  const models = [params.model || 'gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+  let lastError: unknown;
+  for (let mIdx = 0; mIdx < models.length; mIdx++) {
+    const model = models[mIdx];
+    const maxAttempts = mIdx === 0 ? 2 : 1;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        return await ai.models.generateContent({
+          ...params,
+          model,
+        });
+      } catch (err) {
+        lastError = err;
+        const info = extractFriendlyGeminiError(err);
+        if (!info.isTransient) throw err;
+        if (attempt < maxAttempts || mIdx < models.length - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 450 * attempt));
+        }
+      }
+    }
+  }
+  throw lastError;
+}
+
+const VALID_PRAYER_CATEGORIES: PrayerCategory[] = [
+  'Gratitude',
+  'Wisdom',
+  'Family',
+  'Forgiveness',
+  'Strength',
+  'Guidance',
+  'Peace',
+  'School and learning',
+  'Personal growth',
+  'General prayer',
+];
+
+function resolveScriptureRefInput(rawInput: string): {
+  parsedRef?: ScriptureReference;
+  versesText?: string;
+  error?: string;
+} {
+  const clean = rawInput.trim();
+  if (!clean) return {};
+
+  const match = clean.match(/^(\d?\s?[A-Za-z][A-Za-z\s]{1,24}?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
+  if (!match) {
+    // Allow thematic phrase/keyword lookup in the 66-book Bible
+    const hits = searchFullBible(clean, 'WEB', 2);
+    if (hits.length > 0) {
+      return {
+        parsedRef: {
+          bookId: hits[0].bookId,
+          bookName: hits[0].bookName,
+          chapter: hits[0].chapter,
+          verseStart: hits[0].verse,
+          label: hits[0].reference,
+        },
+        versesText: hits.map((h) => `${h.reference}: "${h.text}"`).join(' | '),
+      };
+    }
+    return {
+      error: `Could not locate a valid Bible reference matching "${clean}". Try a format like "James 1:5" or "Psalm 23:1".`,
+    };
+  }
+
+  const bookRaw = match[1].trim().toLowerCase();
+  const chapter = Number(match[2]);
+  const verseStart = match[3] ? Number(match[3]) : 1;
+  const verseEnd = match[4] ? Number(match[4]) : undefined;
+
+  const book = BIBLE_BOOKS.find(
+    (b) =>
+      b.name.toLowerCase() === bookRaw ||
+      b.bookId.toLowerCase() === bookRaw ||
+      (bookRaw === 'psalm' && b.bookId === 'PSA') ||
+      b.name.toLowerCase().startsWith(bookRaw)
+  );
+  if (!book) {
+    return {
+      error: `Unknown Bible book "${match[1].trim()}". Please use one of the 66 books of the Bible.`,
+    };
+  }
+  if (!Number.isInteger(chapter) || chapter < 1 || chapter > book.chapterCount) {
+    return {
+      error: `${book.name} has ${book.chapterCount} ${book.chapterCount === 1 ? 'chapter' : 'chapters'} (requested chapter ${chapter}).`,
+    };
+  }
+  const chapVerses = getFullBibleChapter(book.bookId, book.name, chapter, 'WEB') || [];
+  const startVerseObj = chapVerses.find((v) => v.verse === verseStart);
+  if (!startVerseObj) {
+    return {
+      error: `${book.name} ${chapter} has ${chapVerses.length} verses (verse ${verseStart} not found).`,
+    };
+  }
+  const slice = chapVerses.filter((v) =>
+    verseEnd && verseEnd >= verseStart
+      ? v.verse >= verseStart && v.verse <= Math.min(verseEnd, verseStart + 4)
+      : v.verse === verseStart
+  );
+  const label = match[3]
+    ? `${book.name} ${chapter}:${verseStart}${verseEnd && verseEnd > verseStart ? `–${verseEnd}` : ''}`
+    : `${book.name} ${chapter}`;
+
+  return {
+    parsedRef: {
+      bookId: book.bookId,
+      bookName: book.name,
+      chapter,
+      verseStart,
+      verseEnd: verseEnd && verseEnd > verseStart ? verseEnd : undefined,
+      label,
+    },
+    versesText: slice.map((v) => `${v.reference}: "${v.text}"`).join(' '),
+  };
+}
+
+function getMergedAcademyCourses(): AcademyCourse[] {
+  const customMap = store.generatedCourseLessons || {};
+  return ACADEMY_COURSES.map((course) => {
+    const extra = Array.isArray(customMap[course.id]) ? customMap[course.id] : [];
+    const lessons = [...course.lessons, ...extra];
+    const estimatedMinutes = lessons.reduce((sum, l) => sum + (Number(l.durationMinutes) || 12), 0);
+    return {
+      ...course,
+      estimatedMinutes,
+      lessons,
+    };
+  });
+}
+
 function getTodayDateString(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -435,7 +940,7 @@ function extractLocalKnowledgeContext(bookId?: string, chapter?: number, query?:
       `Book Metadata: ${b.name} (${b.testament.toUpperCase()} Testament, ${b.category}, ${b.chapterCount} chapters). Era: ${b.era}. Author: ${b.author}. Summary: ${b.description} Historical context: ${b.historicalBackground} Key themes: ${b.mainThemes.join(', ')}.`
     );
     if (chapter) {
-      const localVerses = getBuiltinChapter(bookId, b.name, chapter, 'WEB');
+      const localVerses = getFullBibleChapter(bookId, b.name, chapter, 'WEB');
       if (localVerses && localVerses.length > 0) {
         parts.push(
           `Verified Passage Text (${b.name} ${chapter}): ` +
@@ -446,7 +951,7 @@ function extractLocalKnowledgeContext(bookId?: string, chapter?: number, query?:
   }
   if (query) {
     const qLower = query.toLowerCase();
-    const hits = searchBuiltinScripture(query, 'WEB').slice(0, 5);
+    const hits = searchFullBible(query, 'WEB', 5);
     if (hits.length > 0) {
       parts.push(
         'Related Verified Verses: ' +
@@ -646,6 +1151,8 @@ async function startServer() {
         quizHistory: store.quizHistory,
         gameProgress: store.gameProgress,
         completedLessons: store.completedLessons,
+        generatedCourseLessons: store.generatedCourseLessons || {},
+        academyCourses: getMergedAcademyCourses(),
         completedMissions: store.completedMissions || [],
         conversations: store.conversations,
         fellowshipRooms: store.fellowshipRooms,
@@ -666,6 +1173,8 @@ async function startServer() {
         quizHistory: fresh.quizHistory,
         gameProgress: fresh.gameProgress,
         completedLessons: fresh.completedLessons,
+        generatedCourseLessons: {},
+        academyCourses: ACADEMY_COURSES,
         completedMissions: fresh.completedMissions,
         conversations: fresh.conversations,
         fellowshipRooms: fresh.fellowshipRooms,
@@ -755,31 +1264,40 @@ async function startServer() {
       return res.json({ results: [], aiMatches: [] });
     }
 
-    // 1. Direct book / reference match
-    const refMatch = q.match(/^(\d?\s?[a-zA-Z]+)\s+(\d+)(?::(\d+))?$/);
+    // 1. Direct book / chapter / verse / range match (including multi-word books like "Song of Solomon 2:1")
+    const refMatch = q.match(/^(\d?\s?[A-Za-z][A-Za-z\s]{1,24}?)\s+(\d+)(?::(\d+)(?:\s*-\s*(\d+))?)?$/);
     if (refMatch) {
-      const bookQuery = refMatch[1].trim().toLowerCase();
       const chap = Math.max(1, Number(refMatch[2]));
-      const verseNum = refMatch[3] ? Number(refMatch[3]) : undefined;
-      const matchedBook = BIBLE_BOOKS.find(
-        (b) => b.name.toLowerCase() === bookQuery || b.name.toLowerCase().startsWith(bookQuery) || b.bookId.toLowerCase() === bookQuery
-      );
+      const verseStart = refMatch[3] ? Number(refMatch[3]) : undefined;
+      const verseEnd = refMatch[4] ? Number(refMatch[4]) : verseStart;
+      const matchedBook = findBookByQuery(refMatch[1]);
       if (matchedBook && chap <= matchedBook.chapterCount) {
-        const local = getBuiltinChapter(matchedBook.bookId, matchedBook.name, chap, translation);
+        const local = getFullBibleChapter(matchedBook.bookId, matchedBook.name, chap, translation);
         const verses = local || (await fetchChapterFromExternal(matchedBook.name, matchedBook.bookId, chap, translation));
         if (verses) {
-          const filtered = verseNum ? verses.filter((v) => v.verse === verseNum) : verses.slice(0, 6);
+          const filtered = verseStart
+            ? verses.filter((v) => v.verse >= verseStart && v.verse <= (verseEnd || verseStart))
+            : verses;
           if (filtered.length > 0) {
-            return res.json({ results: filtered, aiMatches: [] });
+            return res.json({ results: filtered.slice(0, 25), aiMatches: [] });
           }
         }
       }
     }
 
-    // 2. Local scripture keyword search
-    const localResults = searchBuiltinScripture(q, translation);
+    // 2. Standalone book name lookup (e.g. "Obadiah", "Ruth")
+    const standaloneBook = findBookByQuery(q);
+    if (standaloneBook && q.length >= 3) {
+      const chap1 = getFullBibleChapter(standaloneBook.bookId, standaloneBook.name, 1, translation);
+      if (chap1 && chap1.length > 0) {
+        return res.json({ results: chap1.slice(0, 25), aiMatches: [] });
+      }
+    }
 
-    // 3. Natural-language topic search via Gemini if query looks like a question or local hits are sparse
+    // 3. Full 66-book local scripture keyword & stem search
+    const localResults = searchFullBible(q, translation, 25);
+
+    // 4. Natural-language topic search via Gemini (with verified local topic passage fallback)
     let aiMatches: { reference: string; bookId: string; bookName: string; chapter: number; verse: number; summary: string }[] = [];
     const looksNatural = q.includes('?') || q.split(/\s+/).length >= 3 || localResults.length === 0;
     const ai = getGeminiClient();
@@ -787,8 +1305,7 @@ async function startServer() {
     if (looksNatural && ai) {
       try {
         const validBookList = BIBLE_BOOKS.map((b) => `${b.bookId}:${b.name}`).join(', ');
-        const resp = await ai.models.generateContent({
-          model: 'gemini-4-hydrogen',
+        const resp = await generateContentWithRetry(ai, {
           contents: `Find up to 4 real, accurately verified Bible passages matching this search query: "${q}". Valid bookIds: ${validBookList}. Never invent references.`,
           config: {
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
@@ -812,11 +1329,20 @@ async function startServer() {
         });
         const parsed = safeParseGeminiJson<typeof aiMatches>(resp.text, []);
         if (Array.isArray(parsed)) {
-          aiMatches = parsed.filter((item) => BOOK_MAP[item.bookId]);
+          aiMatches = parsed.filter((item) => {
+            const b = BOOK_MAP[item.bookId];
+            if (!b || item.chapter < 1 || item.chapter > b.chapterCount) return false;
+            const chapVerses = getFullBibleChapter(b.bookId, b.name, item.chapter, translation);
+            return Boolean(chapVerses?.some((v) => v.verse === item.verse));
+          });
         }
-      } catch (err) {
-        console.warn('AI semantic search skipped:', err);
+      } catch {
+        // Fall through to verified local topic index
       }
+    }
+
+    if (looksNatural && aiMatches.length === 0) {
+      aiMatches = findTopicPassagesLocal(q, translation);
     }
 
     res.json({ results: localResults, aiMatches });
@@ -848,7 +1374,16 @@ async function startServer() {
       });
     }
 
-    // Try live public-domain Bible API first for full chapter completeness, fallback to built-in corpus
+    // Primary: serve full 66-book Bible translation directly from bundled corpus (instantaneous, Genesis to Revelation)
+    const fullVerses = getFullBibleChapter(bookId, book.name, chapter, translation);
+    if (fullVerses && fullVerses.length > 0) {
+      chapterCache.set(cacheKey, fullVerses);
+      store.user.lastRead = { bookId, chapter };
+      saveStore();
+      return res.json({ book, chapter, translation, verses: fullVerses, source: 'local' });
+    }
+
+    // Fallback: live public-domain Bible API
     const liveVerses = await fetchChapterFromExternal(book.name, bookId, chapter, translation);
     if (liveVerses && liveVerses.length > 0) {
       chapterCache.set(cacheKey, liveVerses);
@@ -857,15 +1392,8 @@ async function startServer() {
       return res.json({ book, chapter, translation, verses: liveVerses, source: 'live' });
     }
 
-    const builtin = getBuiltinChapter(bookId, book.name, chapter, translation);
-    if (builtin) {
-      store.user.lastRead = { bookId, chapter };
-      saveStore();
-      return res.json({ book, chapter, translation, verses: builtin, source: 'local' });
-    }
-
     return res.status(503).json({
-      error: `${book.name} ${chapter} could not be fetched while offline. Try Genesis 1, Exodus 14, Psalm 23, Proverbs 3, Isaiah 40, Matthew 5–6, John 1 & 3, Romans 5 & 8, 1 Corinthians 13, Philippians 4, James 1, 1 John 4, or Revelation 21 which are stored locally.`,
+      error: `${book.name} ${chapter} could not be loaded right now.`,
     });
   });
 
@@ -992,8 +1520,7 @@ Follow these strict theological and factual safeguards:
 
     try {
       if (mode === 'Study') {
-        const resp = await ai.models.generateContent({
-          model: 'gemini-4-hydrogen',
+        const resp = await generateContentWithRetry(ai, {
           contents: promptText,
           config: {
             systemInstruction,
@@ -1089,8 +1616,7 @@ Follow these strict theological and factual safeguards:
         return res.json({ conversation: conv, message: assistantMsg });
       }
 
-      const resp = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const resp = await generateContentWithRetry(ai, {
         contents: promptText,
         config: {
           systemInstruction,
@@ -1168,38 +1694,100 @@ Follow these strict theological and factual safeguards:
       const conv = saveConversationTurn(conversationId, question, assistantMsg, selectedBookId, selectedChapter, selectedVerses);
       return res.json({ conversation: conv, message: assistantMsg });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Unable to reach BIBLETRON AI service.';
+      const friendly = extractFriendlyGeminiError(err);
       console.error('AI error:', err);
-      return res.status(502).json({ error: msg });
+      return res.status(friendly.status).json({ error: friendly.message });
     }
   });
 
-  // Prayer Room Generator & Journal
+  // Prayer Room Generator & Journal (Private by Default)
   app.post('/api/prayers/generate', async (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const rawCategory = typeof body.category === 'string' ? body.category.trim() : 'Wisdom';
+    const matchedCategory = VALID_PRAYER_CATEGORIES.find(
+      (c) => c.toLowerCase() === rawCategory.toLowerCase()
+    );
+    if (!matchedCategory) {
+      return res.status(400).json({
+        success: false,
+        error: `Invalid prayer category "${rawCategory}". Please choose one of: ${VALID_PRAYER_CATEGORIES.join(', ')}.`,
+      });
+    }
+
+    const rawLength =
+      typeof body.desiredLength === 'string'
+        ? body.desiredLength.trim().toLowerCase()
+        : 'medium';
+    const normalizedLength =
+      rawLength === 'short'
+        ? 'short'
+        : rawLength === 'medium'
+          ? 'medium'
+          : rawLength === 'long' || rawLength === 'extended reflection' || rawLength === 'extended'
+            ? 'long'
+            : null;
+    if (!normalizedLength) {
+      return res.status(400).json({
+        success: false,
+        error: 'Desired length must be Short, Medium, or Extended Reflection.',
+      });
+    }
+
+    const description =
+      typeof body.description === 'string' ? body.description.trim().slice(0, 1200) : '';
+    const scriptureInput =
+      typeof body.scriptureRef === 'string' ? body.scriptureRef.trim().slice(0, 120) : '';
+
+    const resolvedScripture = resolveScriptureRefInput(scriptureInput);
+    if (resolvedScripture.error) {
+      return res.status(400).json({
+        success: false,
+        error: resolvedScripture.error,
+      });
+    }
+
     const ai = getGeminiClient();
     if (!ai) {
       return res.status(503).json({
+        success: false,
         error: 'Prayer generation requires a valid GEMINI_API_KEY configured in Settings > Secrets.',
       });
     }
 
-    const { category = 'Wisdom', description = '', desiredLength = 'medium', scriptureRef = '' } = req.body ?? {};
+    const lengthInstruction =
+      normalizedLength === 'short'
+        ? 'Write a short, sincere prayer (1 concise paragraph, ~55-85 words).'
+        : normalizedLength === 'long'
+          ? 'Write an extended, meditative reflection prayer (3-4 rich paragraphs, ~200-270 words).'
+          : 'Write a balanced personal prayer (2 thoughtful paragraphs, ~110-160 words).';
+
+    const categorySeedVerses = !resolvedScripture.parsedRef
+      ? searchFullBible(matchedCategory === 'General prayer' ? 'peace trust' : matchedCategory, 'WEB', 2)
+      : [];
+    const groundedVerseContext =
+      resolvedScripture.versesText ||
+      (categorySeedVerses.length > 0
+        ? categorySeedVerses.map((v) => `${v.reference}: "${v.text}"`).join(' | ')
+        : 'Psalm 23:1 / James 1:5');
+
     const validBooks = BIBLE_BOOKS.map((b) => `${b.bookId}:${b.name}`).join(', ');
 
     try {
-      const resp = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: `Compose a thoughtful, reverent personal prayer.
-Category: ${category}
-Desired length: ${desiredLength}
-User context: ${description || 'None provided'}
-Optional scripture reference: ${scriptureRef || 'Choose 1-2 fitting real verses'}
-Valid books: ${validBooks}
+      const resp = await generateContentWithRetry(ai, {
+        contents: `Compose a compassionate, natural, reverent personal prayer grounded in Scripture.
+Category: ${matchedCategory}
+Length requirement: ${lengthInstruction}
+What is on the user's heart (optional): ${description || 'None provided — compose for this category generally'}
+Requested Scripture reference: ${resolvedScripture.parsedRef?.label || 'Choose 1-2 fitting real Bible verses'}
+Verified Scripture text for grounding: ${groundedVerseContext}
+Valid Bible books (strict): ${validBooks}
 
-Safeguards:
-- Do NOT claim this prayer guarantees a specific outcome.
-- Do NOT claim to know God's specific hidden decision for the user's situation.
-- Never fabricate scripture verses or references.`,
+Strict guidelines:
+- Ground the prayer and brief reflection in real, accurate Scripture references.
+- Never invent or paraphrase fake Bible quotations.
+- Write strictly from a human prayer posture addressed to God; NEVER claim to speak on God's behalf or deliver direct divine revelations.
+- NEVER guarantee specific supernatural or external outcomes.
+- Respect the selected category and requested length.`,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           responseMimeType: 'application/json',
@@ -1230,26 +1818,73 @@ Safeguards:
       });
 
       const parsed = safeParseGeminiJson<Record<string, any>>(resp.text, {});
-      if (!parsed.prayer && !parsed.title) {
-        throw new Error('Prayer service returned an unexpected response format. Please retry.');
+      if (
+        typeof parsed.prayer !== 'string' ||
+        !parsed.prayer.trim() ||
+        typeof parsed.title !== 'string' ||
+        !parsed.title.trim()
+      ) {
+        return res.status(502).json({
+          success: false,
+          error: 'The prayer generator returned an incomplete response. Please try again.',
+        });
       }
+
+      const verifiedVerses: ScriptureReference[] = Array.isArray(parsed.supportingVerses)
+        ? parsed.supportingVerses
+            .filter((v: ScriptureReference) => {
+              const b = BOOK_MAP[String(v?.bookId || '').toUpperCase()];
+              if (!b) return false;
+              const chap = Number(v.chapter);
+              const vs = Number(v.verseStart || 1);
+              if (chap < 1 || chap > b.chapterCount) return false;
+              const verses = getFullBibleChapter(b.bookId, b.name, chap, 'WEB');
+              return Boolean(verses?.some((row) => row.verse === vs));
+            })
+            .map((v: ScriptureReference) => {
+              const b = BOOK_MAP[String(v.bookId).toUpperCase()];
+              return {
+                bookId: b.bookId,
+                bookName: b.name,
+                chapter: Number(v.chapter),
+                verseStart: Number(v.verseStart || 1),
+                label: v.label || `${b.name} ${v.chapter}:${v.verseStart || 1}`,
+              };
+            })
+        : [];
+
+      if (resolvedScripture.parsedRef && !verifiedVerses.some((v) => v.label === resolvedScripture.parsedRef!.label)) {
+        verifiedVerses.unshift(resolvedScripture.parsedRef);
+      }
+
       const entry: PrayerEntry = {
         id: `pry_${Date.now()}`,
-        category: category as PrayerCategory,
-        title: parsed.title,
-        prayer: parsed.prayer,
-        reflection: parsed.reflection,
-        supportingVerses: Array.isArray(parsed.supportingVerses)
-          ? parsed.supportingVerses.filter((v: { bookId: string }) => BOOK_MAP[v.bookId])
-          : [],
+        category: matchedCategory,
+        title: parsed.title.trim(),
+        prayer: parsed.prayer.trim(),
+        reflection:
+          typeof parsed.reflection === 'string' && parsed.reflection.trim()
+            ? parsed.reflection.trim()
+            : 'Take a quiet moment to sit with the accompanying Scripture passage.',
+        supportingVerses: verifiedVerses,
         isPrivate: true,
         createdAt: new Date().toISOString(),
       };
 
-      res.json({ prayer: entry });
+      return res.json({
+        success: true,
+        title: entry.title,
+        prayer: entry.prayer,
+        supportingVerses: entry.supportingVerses,
+        reflection: entry.reflection,
+        prayerEntry: entry,
+      });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Prayer generation failed.';
-      res.status(502).json({ error: msg });
+      const friendly = extractFriendlyGeminiError(err);
+      return res.status(friendly.status).json({
+        success: false,
+        error: friendly.message,
+      });
     }
   });
 
@@ -1321,34 +1956,426 @@ Safeguards:
     });
   });
 
+  // Daily Bible Quiz Verification & Generation Engine
+  function normalizeTextKey(val: string): string {
+    return val.toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
+  function verifyQuizQuestion(
+    candidate: Partial<QuizQuestionServer> | null | undefined,
+    seenPrompts: Set<string>,
+    expectedTestament?: 'old' | 'new'
+  ): QuizQuestionServer | null {
+    if (!candidate || typeof candidate !== 'object') return null;
+    const prompt = typeof candidate.prompt === 'string' ? candidate.prompt.trim() : '';
+    const explanation = typeof candidate.explanation === 'string' ? candidate.explanation.trim() : '';
+    if (prompt.length < 15 || explanation.length < 15) return null;
+
+    const promptKey = normalizeTextKey(prompt);
+    if (!promptKey || seenPrompts.has(promptKey)) return null;
+
+    const rawOpts = Array.isArray(candidate.options) ? candidate.options : [];
+    const options = rawOpts.map((o) => String(o || '').trim()).filter(Boolean);
+    if (options.length !== 4) return null;
+
+    const uniqueOptKeys = new Set(options.map((o) => normalizeTextKey(o)));
+    if (uniqueOptKeys.size !== 4) return null;
+
+    const correctIndex = Number(candidate.correctIndex);
+    if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) return null;
+
+    const ref = candidate.scriptureReference;
+    if (!ref || typeof ref !== 'object') return null;
+    const book = BOOK_MAP[String(ref.bookId || '').toUpperCase()];
+    if (!book) return null;
+    if (expectedTestament && book.testament !== expectedTestament) return null;
+
+    const chapter = Number(ref.chapter);
+    const verseStart = Number(ref.verseStart || 1);
+    if (!Number.isInteger(chapter) || chapter < 1 || chapter > book.chapterCount) return null;
+    if (!Number.isInteger(verseStart) || verseStart < 1) return null;
+
+    const chapVerses = getFullBibleChapter(book.bookId, book.name, chapter, 'WEB');
+    if (!chapVerses || !chapVerses.some((v) => v.verse === verseStart)) return null;
+
+    const difficulty =
+      candidate.difficulty === 'Beginner' ||
+      candidate.difficulty === 'Intermediate' ||
+      candidate.difficulty === 'Advanced'
+        ? candidate.difficulty
+        : 'Intermediate';
+    const points = difficulty === 'Beginner' ? 5 : difficulty === 'Advanced' ? 15 : 10;
+
+    seenPrompts.add(promptKey);
+    return {
+      id: String(candidate.id || `dq_${book.bookId}_${chapter}_${verseStart}_${seenPrompts.size}`),
+      type: 'multiple_choice',
+      testament: book.testament,
+      difficulty,
+      points,
+      topic:
+        typeof candidate.topic === 'string' && candidate.topic.trim()
+          ? candidate.topic.trim()
+          : `${book.testament === 'old' ? 'Old' : 'New'} Testament · ${book.name}`,
+      prompt,
+      options,
+      correctIndex,
+      explanation,
+      verified: true,
+      scriptureReference: {
+        bookId: book.bookId,
+        bookName: book.name,
+        chapter,
+        verseStart,
+        verseEnd:
+          typeof ref.verseEnd === 'number' && ref.verseEnd > verseStart ? ref.verseEnd : undefined,
+        label:
+          typeof ref.label === 'string' && ref.label.trim()
+            ? ref.label.trim()
+            : `${book.name} ${chapter}:${verseStart}`,
+      },
+    };
+  }
+
+  function buildScriptureVerseVerifiedQuestion(
+    book: (typeof BIBLE_BOOKS)[number],
+    seedIndex: number
+  ): QuizQuestionServer | null {
+    const corpus = loadFullBibleTranslation('WEB');
+    const chapters = corpus?.[book.bookId];
+    if (!chapters || chapters.length === 0) return null;
+
+    const chapIdx = seedIndex % chapters.length;
+    const chapVerses = chapters[chapIdx] || [];
+    const usable = chapVerses.filter(([, text]) => text.length >= 45 && text.length <= 210);
+    const chosen = usable[seedIndex % (usable.length || 1)] || chapVerses[0];
+    if (!chosen) return null;
+
+    const [verseNum, verseText] = chosen;
+    const snippet = verseText.length > 155 ? `${verseText.slice(0, 152).trimEnd()}…` : verseText;
+
+    const sameTestamentPeers = BIBLE_BOOKS.filter(
+      (b) => b.bookId !== book.bookId && b.testament === book.testament
+    );
+    const distractors: string[] = [];
+    for (let i = 0; i < sameTestamentPeers.length && distractors.length < 3; i++) {
+      const peer = sameTestamentPeers[(book.bookNumber * 5 + seedIndex + i * 7) % sameTestamentPeers.length];
+      if (!distractors.includes(peer.name)) {
+        distractors.push(peer.name);
+      }
+    }
+    const rawOpts = [book.name, ...distractors];
+    const shift = (book.bookNumber + seedIndex) % 4;
+    const options = rawOpts.map((_, idx) => rawOpts[(idx + shift) % 4]);
+    const correctIndex = options.indexOf(book.name);
+
+    return {
+      id: `sv_${book.bookId}_${chapIdx + 1}_${verseNum}_${seedIndex}`,
+      type: 'scripture_id',
+      testament: book.testament,
+      difficulty: book.chapterCount > 25 ? 'Advanced' : 'Intermediate',
+      points: book.chapterCount > 25 ? 15 : 10,
+      topic: `${book.testament === 'old' ? 'Old Testament' : 'New Testament'} · ${book.category}`,
+      prompt: `Which Bible book contains this passage in chapter ${chapIdx + 1}: “${snippet}”?`,
+      options,
+      correctIndex,
+      explanation: `This verified Scripture quotation comes from ${book.name} ${chapIdx + 1}:${verseNum} (${book.category}).`,
+      verified: true,
+      scriptureReference: {
+        bookId: book.bookId,
+        bookName: book.name,
+        chapter: chapIdx + 1,
+        verseStart: verseNum,
+        label: `${book.name} ${chapIdx + 1}:${verseNum}`,
+      },
+    };
+  }
+
+  function shuffleDailyQuestionOptions(q: QuizQuestionServer, dateSeed: number): QuizQuestionServer {
+    const correctVal = q.options[q.correctIndex];
+    const shift = (dateSeed + q.prompt.length) % 4;
+    const rotated = q.options.map((_, idx) => q.options[(idx + shift) % 4]);
+    return {
+      ...q,
+      options: rotated,
+      correctIndex: rotated.indexOf(correctVal),
+    };
+  }
+
+  const inFlightDailyQuiz = new Map<string, Promise<DailyQuizRecord>>();
+
+  async function generateDailyQuizForDate(dateStr: string, forceAI = false): Promise<DailyQuizRecord> {
+    if (!store.dailyQuizzes) store.dailyQuizzes = {};
+    const cached = store.dailyQuizzes[dateStr];
+    if (!forceAI && cached && Array.isArray(cached.questions) && cached.questions.length === 20) {
+      const ot = cached.questions.filter((q) => q.testament === 'old');
+      const nt = cached.questions.filter((q) => q.testament === 'new');
+      if (ot.length === 10 && nt.length === 10 && cached.questions.every((q) => q.verified)) {
+        return cached;
+      }
+    }
+
+    if (inFlightDailyQuiz.has(dateStr)) {
+      return inFlightDailyQuiz.get(dateStr)!;
+    }
+
+    const promise = (async (): Promise<DailyQuizRecord> => {
+      const dateSeed = dateStr.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const seenPrompts = new Set<string>();
+      const verifiedOT: QuizQuestionServer[] = [];
+      const verifiedNT: QuizQuestionServer[] = [];
+      let aiStatusNote = '';
+      let usedAI = false;
+
+      const ai = getGeminiClient();
+      if (ai) {
+        const otBooks = BIBLE_BOOKS.filter((b) => b.testament === 'old');
+        const ntBooks = BIBLE_BOOKS.filter((b) => b.testament === 'new');
+        const sampleContext = [...otBooks.slice(0, 12), ...ntBooks.slice(0, 12)]
+          .map((b, i) => {
+            const chap = Math.min(b.chapterCount, 1 + ((dateSeed + i) % b.chapterCount));
+            const vs = getFullBibleChapter(b.bookId, b.name, chap, 'WEB') || [];
+            const v = vs[0];
+            return v ? `${b.bookId} (${b.name}, ${b.testament.toUpperCase()}): ${v.reference} — "${v.text}"` : '';
+          })
+          .filter(Boolean)
+          .join('\n');
+
+        try {
+          const resp = await generateContentWithRetry(ai, {
+            contents: `Generate a Daily Bible Quiz for ${dateStr} with 24 multiple-choice questions: 12 from the Old Testament and 12 from the New Testament.
+Requirements:
+- Every question MUST have exactly 4 distinct answer options ("options" length 4).
+- "correctIndex" must be an integer 0, 1, 2, or 3 pointing to the one accurate answer; distractors must be factually incorrect.
+- Cite an exact, real Bible reference using a valid bookId from the 66 books (e.g., GEN, EXO, PSA, MAT, JHN, ROM, REV) with real chapter and verseStart numbers.
+- Never fabricate Bible verses or references.
+- Provide a concise, accurate explanation for each answer.
+
+Sample verified passages for inspiration (you may use any accurate verses across all 66 books):
+${sampleContext}`,
+            config: {
+              thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    testament: { type: Type.STRING },
+                    difficulty: { type: Type.STRING },
+                    topic: { type: Type.STRING },
+                    prompt: { type: Type.STRING },
+                    options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    correctIndex: { type: Type.INTEGER },
+                    explanation: { type: Type.STRING },
+                    scriptureReference: {
+                      type: Type.OBJECT,
+                      properties: {
+                        bookId: { type: Type.STRING },
+                        bookName: { type: Type.STRING },
+                        chapter: { type: Type.INTEGER },
+                        verseStart: { type: Type.INTEGER },
+                        label: { type: Type.STRING },
+                      },
+                      required: ['bookId', 'bookName', 'chapter', 'verseStart', 'label'],
+                    },
+                  },
+                  required: [
+                    'testament',
+                    'difficulty',
+                    'topic',
+                    'prompt',
+                    'options',
+                    'correctIndex',
+                    'explanation',
+                    'scriptureReference',
+                  ],
+                },
+              },
+            },
+          });
+
+          const rawList = safeParseGeminiJson<Partial<QuizQuestionServer>[]>(resp.text, []);
+          if (Array.isArray(rawList)) {
+            usedAI = true;
+            for (let i = 0; i < rawList.length; i++) {
+              const cand = { ...rawList[i], id: `ai_${dateStr}_${i + 1}` };
+              const refBook = BOOK_MAP[String(cand.scriptureReference?.bookId || '').toUpperCase()];
+              if (!refBook) continue;
+              if (refBook.testament === 'old' && verifiedOT.length < 10) {
+                const ok = verifyQuizQuestion(cand, seenPrompts, 'old');
+                if (ok) verifiedOT.push(ok);
+              } else if (refBook.testament === 'new' && verifiedNT.length < 10) {
+                const ok = verifyQuizQuestion(cand, seenPrompts, 'new');
+                if (ok) verifiedNT.push(ok);
+              }
+            }
+          }
+        } catch (err) {
+          const info = extractFriendlyGeminiError(err);
+          aiStatusNote = info.message;
+        }
+      } else {
+        aiStatusNote = 'AI key not configured; built from verified 66-book Scripture pool.';
+      }
+
+      // Replace any rejected or missing slots from verified OT/NT pools & live 66-book Scripture checks
+      const otBooks = BIBLE_BOOKS.filter((b) => b.testament === 'old');
+      const ntBooks = BIBLE_BOOKS.filter((b) => b.testament === 'new');
+
+      for (let i = 0; i < VERIFIED_OT_QUIZ_POOL.length && verifiedOT.length < 10; i++) {
+        const candidate = shuffleDailyQuestionOptions(
+          VERIFIED_OT_QUIZ_POOL[(i + dateSeed) % VERIFIED_OT_QUIZ_POOL.length],
+          dateSeed + i
+        );
+        const ok = verifyQuizQuestion({ ...candidate, id: `ot_${dateStr}_${verifiedOT.length + 1}` }, seenPrompts, 'old');
+        if (ok) verifiedOT.push(ok);
+      }
+      for (let i = 0; i < otBooks.length && verifiedOT.length < 10; i++) {
+        const b = otBooks[(i * 3 + dateSeed) % otBooks.length];
+        const dynamicQ = buildScriptureVerseVerifiedQuestion(b, dateSeed + i);
+        const ok = verifyQuizQuestion(dynamicQ, seenPrompts, 'old');
+        if (ok) verifiedOT.push(ok);
+      }
+
+      for (let i = 0; i < VERIFIED_NT_QUIZ_POOL.length && verifiedNT.length < 10; i++) {
+        const candidate = shuffleDailyQuestionOptions(
+          VERIFIED_NT_QUIZ_POOL[(i + dateSeed) % VERIFIED_NT_QUIZ_POOL.length],
+          dateSeed + i
+        );
+        const ok = verifyQuizQuestion({ ...candidate, id: `nt_${dateStr}_${verifiedNT.length + 1}` }, seenPrompts, 'new');
+        if (ok) verifiedNT.push(ok);
+      }
+      for (let i = 0; i < ntBooks.length && verifiedNT.length < 10; i++) {
+        const b = ntBooks[(i * 3 + dateSeed) % ntBooks.length];
+        const dynamicQ = buildScriptureVerseVerifiedQuestion(b, dateSeed + i);
+        const ok = verifyQuizQuestion(dynamicQ, seenPrompts, 'new');
+        if (ok) verifiedNT.push(ok);
+      }
+
+      // Interleave 10 OT + 10 NT cleanly into 20 verified questions
+      const interleaved: QuizQuestionServer[] = [];
+      for (let i = 0; i < 10; i++) {
+        if (verifiedOT[i]) interleaved.push(verifiedOT[i]);
+        if (verifiedNT[i]) interleaved.push(verifiedNT[i]);
+      }
+
+      const source: DailyQuizRecord['source'] =
+        usedAI && verifiedOT.length + verifiedNT.length === 20 && !aiStatusNote
+          ? 'ai_verified'
+          : usedAI
+            ? 'hybrid_verified'
+            : 'scripture_verified';
+
+      const record: DailyQuizRecord = {
+        quizId: `daily_${dateStr}`,
+        date: dateStr,
+        status: 'verified',
+        source,
+        oldTestamentCount: verifiedOT.length,
+        newTestamentCount: verifiedNT.length,
+        verifiedAt: new Date().toISOString(),
+        notice: aiStatusNote || undefined,
+        questions: interleaved,
+      };
+
+      store.dailyQuizzes![dateStr] = record;
+      // Keep recent 14 days in store
+      const dates = Object.keys(store.dailyQuizzes!).sort().reverse().slice(0, 14);
+      const trimmed: Record<string, DailyQuizRecord> = {};
+      for (const d of dates) trimmed[d] = store.dailyQuizzes![d];
+      store.dailyQuizzes = trimmed;
+      saveStore();
+
+      return record;
+    })();
+
+    inFlightDailyQuiz.set(dateStr, promise);
+    try {
+      return await promise;
+    } finally {
+      inFlightDailyQuiz.delete(dateStr);
+    }
+  }
+
   // Daily Quiz Engine (No answer leakage before submission)
-  app.get('/api/quiz/today', (_req: Request, res: Response) => {
-    const today = getTodayDateString();
-    const quizId = `daily_${today}`;
-    const existing = store.quizHistory.find((a) => a.quizId === quizId);
+  app.get('/api/quiz/today', async (_req: Request, res: Response) => {
+    try {
+      const today = getTodayDateString();
+      const record = await generateDailyQuizForDate(today, false);
+      const existing = store.quizHistory.find((a) => a.quizId === record.quizId);
 
-    const clientQuestions: QuizQuestionClient[] = QUIZ_QUESTION_BANK.slice(0, 20).map((q) => ({
-      id: q.id,
-      type: q.type,
-      difficulty: q.difficulty,
-      points: q.points,
-      topic: q.topic,
-      prompt: q.prompt,
-      options: q.options,
-      referenceHint: q.referenceHint,
-    }));
+      const clientQuestions: QuizQuestionClient[] = record.questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        testament: q.testament,
+        difficulty: q.difficulty,
+        points: q.points,
+        topic: q.topic,
+        prompt: q.prompt,
+        options: q.options,
+        referenceHint: q.referenceHint,
+        verified: Boolean(q.verified),
+      }));
 
-    res.json({
-      quizId,
-      date: today,
-      totalQuestions: clientQuestions.length,
-      alreadyCompleted: Boolean(existing),
-      previousAttempt: existing || null,
-      questions: clientQuestions,
-    });
+      res.json({
+        quizId: record.quizId,
+        date: today,
+        totalQuestions: clientQuestions.length,
+        oldTestamentCount: record.oldTestamentCount,
+        newTestamentCount: record.newTestamentCount,
+        verified: true,
+        source: record.source,
+        notice: record.notice,
+        alreadyCompleted: Boolean(existing),
+        previousAttempt: existing || null,
+        questions: clientQuestions,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to prepare today’s Daily Bible Quiz.';
+      res.status(500).json({ error: msg });
+    }
   });
 
-  app.post('/api/quiz/submit', (req: Request, res: Response) => {
+  app.post('/api/quiz/generate', async (_req: Request, res: Response) => {
+    try {
+      const today = getTodayDateString();
+      const record = await generateDailyQuizForDate(today, true);
+      const existing = store.quizHistory.find((a) => a.quizId === record.quizId);
+
+      const clientQuestions: QuizQuestionClient[] = record.questions.map((q) => ({
+        id: q.id,
+        type: q.type,
+        testament: q.testament,
+        difficulty: q.difficulty,
+        points: q.points,
+        topic: q.topic,
+        prompt: q.prompt,
+        options: q.options,
+        referenceHint: q.referenceHint,
+        verified: Boolean(q.verified),
+      }));
+
+      res.json({
+        quizId: record.quizId,
+        date: today,
+        totalQuestions: clientQuestions.length,
+        oldTestamentCount: record.oldTestamentCount,
+        newTestamentCount: record.newTestamentCount,
+        verified: true,
+        source: record.source,
+        notice: record.notice,
+        alreadyCompleted: Boolean(existing),
+        previousAttempt: existing || null,
+        questions: clientQuestions,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Daily Bible Quiz generation failed.';
+      res.status(500).json({ error: msg });
+    }
+  });
+
+  app.post('/api/quiz/submit', async (req: Request, res: Response) => {
     const { answers } = req.body ?? {};
     const today = getTodayDateString();
     const quizId = `daily_${today}`;
@@ -1358,7 +2385,8 @@ Safeguards:
       return res.status(400).json({ error: 'Answers object is required.' });
     }
 
-    const questions = QUIZ_QUESTION_BANK.slice(0, 20);
+    const record = await generateDailyQuizForDate(today, false);
+    const questions = record.questions;
     let score = 0;
     let maxScore = 0;
     let correctCount = 0;
@@ -1561,17 +2589,192 @@ Safeguards:
     });
   });
 
+  async function generateNextAcademyLesson(course: AcademyCourse): Promise<AcademyLesson | null> {
+    const nextNum = course.lessons.length + 1;
+    const prefixNum = String(nextNum).padStart(2, '0');
+    const existingTitles = course.lessons.map((l) => l.title).join('; ');
+
+    const courseSeeds: Record<string, { bookId: string; chapter: number; verse: number; focus: string }[]> = {
+      course_foundations: [
+        { bookId: 'PSA', chapter: 19, verse: 1, focus: 'Hebrew Parallelism & Creation Poetry' },
+        { bookId: 'ROM', chapter: 8, verse: 1, focus: 'Tracing Arguments Across Epistles' },
+        { bookId: 'ACT', chapter: 17, verse: 11, focus: 'Historical Narrative & Cross-Referencing' },
+        { bookId: 'ISA', chapter: 55, verse: 8, focus: 'Prophetic Imagery & Covenant Hope' },
+        { bookId: 'HEB', chapter: 1, verse: 1, focus: 'Old & New Testament Fulfillment Patterns' },
+        { bookId: 'REV', chapter: 21, verse: 1, focus: 'Apocalyptic Symbolism & Final Hope' },
+      ],
+      course_jesus: [
+        { bookId: 'LUK', chapter: 10, verse: 30, focus: 'Parables of Mercy & Neighborly Love' },
+        { bookId: 'MRK', chapter: 4, verse: 39, focus: 'Compassion & Authority Over Chaos' },
+        { bookId: 'JHN', chapter: 15, verse: 5, focus: 'The Vine, Abiding & Fruitfulness' },
+        { bookId: 'MAT', chapter: 13, verse: 44, focus: 'The Hidden Treasure of the Kingdom' },
+        { bookId: 'LUK', chapter: 15, verse: 11, focus: 'Seeking the Lost in Luke 15' },
+        { bookId: 'JHN', chapter: 13, verse: 14, focus: 'Servant Leadership in the Upper Room' },
+      ],
+      course_wisdom: [
+        { bookId: 'JOB', chapter: 38, verse: 4, focus: 'Awe & Humility in the Book of Job' },
+        { bookId: 'ECC', chapter: 3, verse: 1, focus: 'Stewarding Seasons in Ecclesiastes' },
+        { bookId: 'PRO', chapter: 15, verse: 1, focus: 'Peaceful Speech in Daily Conflict' },
+        { bookId: 'PSA', chapter: 1, verse: 1, focus: 'Meditating Day and Night Like a Planted Tree' },
+        { bookId: 'JAS', chapter: 1, verse: 5, focus: 'Asking God for Practical Wisdom' },
+        { bookId: 'PRO', chapter: 27, verse: 17, focus: 'Iron Sharpening Iron in Community' },
+      ],
+    };
+
+    const seeds = courseSeeds[course.id] || courseSeeds.course_foundations;
+    const seed = seeds[(nextNum - 1) % seeds.length];
+    const seedBook = BOOK_MAP[seed.bookId] || BOOK_MAP.PSA;
+    const seedVerses = getFullBibleChapter(seedBook.bookId, seedBook.name, seed.chapter, 'WEB') || [];
+    const anchorVerse = seedVerses.find((v) => v.verse === seed.verse) || seedVerses[0];
+
+    const ai = getGeminiClient();
+    if (ai) {
+      try {
+        const resp = await generateContentWithRetry(ai, {
+          contents: `Create lesson #${nextNum} for BIBLETRON Study Academy course "${course.title}" (level: ${course.level}).
+Course description: ${course.description}
+Existing lessons (do NOT repeat these topics): ${existingTitles}
+Suggested verified Scripture focus: ${seedBook.name} ${seed.chapter}:${anchorVerse?.verse || 1} — "${anchorVerse?.text || seedBook.description}" (${seed.focus}).
+
+Return a clear, engaging Bible study lesson with:
+- title starting with "${prefixNum}. "
+- durationMinutes (10 to 18)
+- concise 1-sentence summary
+- content: array of 2-3 thoughtful paragraphs quoting or referencing verified Scripture accurately
+- scriptureAnchor: verified bookId ("${seedBook.bookId}"), bookName ("${seedBook.name}"), chapter (${seed.chapter}), verseStart (${anchorVerse?.verse || 1}), label ("${seedBook.name} ${seed.chapter}:${anchorVerse?.verse || 1}")
+- knowledgeCheck: 1 clear multiple-choice question with 3 distinct options, valid correctIndex (0-2), and clear explanation.`,
+          config: {
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                title: { type: Type.STRING },
+                durationMinutes: { type: Type.INTEGER },
+                summary: { type: Type.STRING },
+                content: { type: Type.ARRAY, items: { type: Type.STRING } },
+                knowledgeCheck: {
+                  type: Type.OBJECT,
+                  properties: {
+                    question: { type: Type.STRING },
+                    options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    correctIndex: { type: Type.INTEGER },
+                    explanation: { type: Type.STRING },
+                  },
+                  required: ['question', 'options', 'correctIndex', 'explanation'],
+                },
+              },
+              required: ['title', 'durationMinutes', 'summary', 'content', 'knowledgeCheck'],
+            },
+          },
+        });
+        const parsed = safeParseGeminiJson<Partial<AcademyLesson>>(resp.text, {});
+        if (
+          typeof parsed.title === 'string' &&
+          parsed.title.trim() &&
+          Array.isArray(parsed.content) &&
+          parsed.content.length > 0 &&
+          parsed.knowledgeCheck &&
+          Array.isArray(parsed.knowledgeCheck.options) &&
+          parsed.knowledgeCheck.options.length >= 3 &&
+          Number.isInteger(parsed.knowledgeCheck.correctIndex)
+        ) {
+          return {
+            id: `${course.id}_gen_${nextNum}_${Date.now()}`,
+            title: parsed.title.trim().startsWith(prefixNum)
+              ? parsed.title.trim()
+              : `${prefixNum}. ${parsed.title.trim()}`,
+            durationMinutes: Math.max(10, Math.min(20, Number(parsed.durationMinutes || 12))),
+            summary: typeof parsed.summary === 'string' && parsed.summary.trim() ? parsed.summary.trim() : seed.focus,
+            content: parsed.content.map((p) => String(p).trim()).filter(Boolean),
+            scriptureAnchor: {
+              bookId: seedBook.bookId,
+              bookName: seedBook.name,
+              chapter: seed.chapter,
+              verseStart: anchorVerse?.verse || 1,
+              label: `${seedBook.name} ${seed.chapter}:${anchorVerse?.verse || 1}`,
+            },
+            knowledgeCheck: {
+              question: String(parsed.knowledgeCheck.question).trim(),
+              options: parsed.knowledgeCheck.options.slice(0, 3).map((o) => String(o).trim()),
+              correctIndex: Math.max(0, Math.min(2, Number(parsed.knowledgeCheck.correctIndex))),
+              explanation: String(parsed.knowledgeCheck.explanation).trim(),
+            },
+          };
+        }
+      } catch {
+        // Fall through cleanly to verified Scripture-grounded curriculum expansion below
+      }
+    }
+
+    // Verified Scripture-grounded curriculum expansion using authentic 66-book Bible data
+    const cycleSuffix = nextNum > seeds.length ? ` · Deep Dive ${Math.ceil(nextNum / seeds.length)}` : '';
+    const excerpt = anchorVerse ? `“${anchorVerse.text}” (${anchorVerse.reference})` : seedBook.description;
+    return {
+      id: `${course.id}_gen_${nextNum}_${Date.now()}`,
+      title: `${prefixNum}. ${seed.focus}${cycleSuffix}`,
+      durationMinutes: 14,
+      summary: `Explore ${seedBook.name} ${seed.chapter}:${anchorVerse?.verse || 1} in its historical and literary setting.`,
+      content: [
+        `In ${seedBook.name} (${seedBook.category}, written around ${seedBook.era}), ${seedBook.description}`,
+        `Read ${anchorVerse?.reference || `${seedBook.name} ${seed.chapter}:1`} slowly: ${excerpt} Notice how this verse reflects ${seedBook.mainThemes.join(', ')} inside the chapter's wider flow.`,
+      ],
+      scriptureAnchor: {
+        bookId: seedBook.bookId,
+        bookName: seedBook.name,
+        chapter: seed.chapter,
+        verseStart: anchorVerse?.verse || 1,
+        label: `${seedBook.name} ${seed.chapter}:${anchorVerse?.verse || 1}`,
+      },
+      knowledgeCheck: {
+        question: `Which biblical theme and book anchor lesson "${seed.focus}"?`,
+        options: [
+          `${seedBook.name}: ${seedBook.mainThemes[0]}`,
+          'Unrelated imperial taxation codes',
+          'Isolated proverb outside any chapter context',
+        ],
+        correctIndex: 0,
+        explanation: `${seedBook.name} (${seedBook.category}) develops ${seedBook.mainThemes.join(', ')} in ${seedBook.historicalBackground}`,
+      },
+    };
+  }
+
   app.get('/api/courses', (_req: Request, res: Response) => {
-    res.json({ courses: ACADEMY_COURSES, completedLessons: store.completedLessons });
+    res.json({ courses: getMergedAcademyCourses(), completedLessons: store.completedLessons });
   });
 
-  app.post('/api/courses/complete-lesson', (req: Request, res: Response) => {
-    const { lessonId } = req.body ?? {};
-    if (typeof lessonId === 'string' && !store.completedLessons.includes(lessonId)) {
-      store.completedLessons.push(lessonId);
-      saveStore();
+  app.post('/api/courses/complete-lesson', async (req: Request, res: Response) => {
+    const { lessonId, courseId } = req.body ?? {};
+    if (typeof lessonId !== 'string' || !lessonId.trim()) {
+      return res.status(400).json({ error: 'lessonId is required.' });
     }
-    res.json({ completedLessons: store.completedLessons });
+
+    if (!store.completedLessons.includes(lessonId)) {
+      store.completedLessons.push(lessonId);
+    }
+
+    const coursesNow = getMergedAcademyCourses();
+    const targetCourse =
+      (typeof courseId === 'string' && coursesNow.find((c) => c.id === courseId)) ||
+      coursesNow.find((c) => c.lessons.some((l) => l.id === lessonId)) ||
+      coursesNow[0];
+
+    let generatedLesson: AcademyLesson | null = null;
+    if (targetCourse) {
+      generatedLesson = await generateNextAcademyLesson(targetCourse);
+      if (generatedLesson) {
+        if (!store.generatedCourseLessons) store.generatedCourseLessons = {};
+        const currentExtra = store.generatedCourseLessons[targetCourse.id] || [];
+        store.generatedCourseLessons[targetCourse.id] = [...currentExtra, generatedLesson];
+      }
+    }
+
+    saveStore();
+    res.json({
+      completedLessons: store.completedLessons,
+      generatedLesson,
+      courses: getMergedAcademyCourses(),
+    });
   });
 
   app.get('/api/videos/search', (req: Request, res: Response) => {
@@ -1732,7 +2935,7 @@ Safeguards:
     if (scriptureReference?.bookId && scriptureReference?.chapter && !resolvedVerseText) {
       const book = BOOK_MAP[scriptureReference.bookId];
       if (book) {
-        const verses = getBuiltinChapter(book.bookId, book.name, Number(scriptureReference.chapter), store.user.preferences.translation);
+        const verses = getFullBibleChapter(book.bookId, book.name, Number(scriptureReference.chapter), store.user.preferences.translation);
         const found = verses?.find((v) => v.verse === Number(scriptureReference.verseStart || 1));
         if (found) resolvedVerseText = found.text;
       }
@@ -2451,6 +3654,9 @@ Safeguards:
   });
 
   app.patch('/api/bc/reports/:id', (req: Request, res: Response) => {
+    if (!isValidAdminToken(req.headers.authorization)) {
+      return res.status(401).json({ error: 'Administrator authentication required.' });
+    }
     const rep = store.bc.reports.find((r) => r.id === req.params.id);
     if (!rep) return res.status(404).json({ error: 'Report not found.' });
     const { status = 'resolved', resolutionNote = '' } = req.body ?? {};
@@ -2510,13 +3716,33 @@ Safeguards:
     res.json({ ok: true });
   });
 
-  // Admin Overview & Audit Logs
-  app.get('/api/admin/overview', (_req: Request, res: Response) => {
+  // Admin Authentication, Overview & Audit Logs
+  app.post('/api/admin/verify', (req: Request, res: Response) => {
+    const password = typeof req.body?.password === 'string' ? req.body.password.trim() : '';
+    if (!password || !verifyAdminPassword(password)) {
+      return res.status(401).json({ ok: false, error: 'Incorrect administrator password.' });
+    }
+    const token = issueAdminToken();
+    store.auditLogs.unshift({
+      id: `audit_${Date.now()}`,
+      actor: store.user.displayName || 'Administrator',
+      action: 'Unlocked BC Admin Console',
+      module: 'BC Admin Console',
+      timestamp: new Date().toISOString(),
+    });
+    saveStore();
+    res.json({ ok: true, token });
+  });
+
+  app.get('/api/admin/overview', (req: Request, res: Response) => {
+    if (!isValidAdminToken(req.headers.authorization)) {
+      return res.status(401).json({ error: 'Administrator authentication required.' });
+    }
     res.json({
       stats: {
         booksCount: BIBLE_BOOKS.length,
         quizQuestionsCount: QUIZ_QUESTION_BANK.length,
-        coursesCount: ACADEMY_COURSES.length,
+        coursesCount: getMergedAcademyCourses().length,
         videosCount: EDUCATIONAL_VIDEOS.length,
         bcGroupsCount: store.bc.groups.length,
         bcPostsCount: store.bc.posts.length,

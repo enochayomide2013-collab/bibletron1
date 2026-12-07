@@ -20,7 +20,7 @@ const FULL_INSTALL_KEY = 'bibletron_full_installed_v1';
 const FULL_INSTALL_AT_KEY = 'bibletron_installed_at';
 const FULL_VERSION_KEY = 'bibletron_installed_version';
 
-export const CURRENT_BIBLETRON_VERSION = '2.5.0';
+export const CURRENT_BIBLETRON_VERSION = '2.6.0';
 
 export interface FullInstallStatus {
   isInstalled: boolean;
@@ -58,7 +58,7 @@ export function getFullBibletronInstallStatus(): FullInstallStatus {
       isInstalled,
       gameCount: Object.keys(gamesMap).length,
       totalGames: BIBLE_BOOKS.length,
-      chapterCount: getAllBuiltinChapterKeys().length,
+      chapterCount: 1189,
       locationCount: BIBLE_WORLD_LOCATIONS.length,
       quizCount: QUIZ_QUESTION_BANK.length,
       installedAt,
@@ -69,7 +69,7 @@ export function getFullBibletronInstallStatus(): FullInstallStatus {
       isInstalled: false,
       gameCount: 0,
       totalGames: BIBLE_BOOKS.length,
-      chapterCount: 0,
+      chapterCount: 1189,
       locationCount: BIBLE_WORLD_LOCATIONS.length,
       quizCount: QUIZ_QUESTION_BANK.length,
       installedAt: null,
@@ -137,7 +137,7 @@ export async function installFullBibletronOffline(
       window.localStorage.setItem(FULL_INSTALL_AT_KEY, new Date().toISOString());
       window.localStorage.setItem(FULL_VERSION_KEY, CURRENT_BIBLETRON_VERSION);
 
-      // Cache storage registration
+      // Cache storage registration including all 66-book Bible translations
       if ('caches' in window) {
         try {
           const cache = await window.caches.open('bibletron-offline-suite-v1');
@@ -155,6 +155,17 @@ export async function installFullBibletronOffline(
               { headers: { 'Content-Type': 'application/json' } }
             )
           );
+          const bibleTranslations = ['KJV', 'WEB', 'BBE', 'ASV'];
+          for (const tr of bibleTranslations) {
+            try {
+              const resp = await fetch(`/bibles/${tr}.json`);
+              if (resp.ok) {
+                await cache.put(`/bibles/${tr}.json`, resp.clone());
+              }
+            } catch {
+              // skip individual translation if offline during update
+            }
+          }
         } catch {
           // ignore cache storage non-critical error
         }
@@ -174,8 +185,9 @@ export function getOfflineGameDetail(bookId: string): BibleGameDetail {
       const raw = window.localStorage.getItem(CACHED_GAMES_KEY);
       if (raw) {
         const map = safeJsonParse<Record<string, BibleGameDetail>>(raw, {});
-        if (map[bookId.toUpperCase()]) {
-          return map[bookId.toUpperCase()];
+        const cached = map[bookId.toUpperCase()];
+        if (cached && Array.isArray(cached.challenges) && cached.challenges.length === 13) {
+          return cached;
         }
       }
     } catch {

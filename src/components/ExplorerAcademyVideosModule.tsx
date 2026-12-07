@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ExternalLink,
   GraduationCap,
+  RefreshCw,
   Video,
 } from 'lucide-react';
 import {
@@ -13,28 +14,38 @@ import {
 } from '../data/ecosystemData.ts';
 import {
   AcademyCourse,
+  AcademyLesson,
   ScriptureReference,
 } from '../types/bibletron.ts';
 
 interface ExplorerAcademyVideosProps {
   mode: 'academy' | 'videos';
+  courses?: AcademyCourse[];
   completedLessons: string[];
   initialVideoBookFilter?: string;
-  onCompleteLesson: (lessonId: string) => Promise<void>;
+  onCompleteLesson: (lessonId: string, courseId: string) => Promise<AcademyLesson | null | void>;
   onOpenReference: (ref: ScriptureReference) => void;
 }
 
 export const ExplorerAcademyVideosModule: React.FC<ExplorerAcademyVideosProps> = ({
   mode,
+  courses,
   completedLessons,
   initialVideoBookFilter,
   onCompleteLesson,
   onOpenReference,
 }) => {
+  const courseList = courses && courses.length > 0 ? courses : ACADEMY_COURSES;
+
   // Academy state
-  const [selectedCourse, setSelectedCourse] = useState<AcademyCourse>(ACADEMY_COURSES[0]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(courseList[0].id);
   const [activeLessonIdx, setActiveLessonIdx] = useState(0);
   const [checkAnswer, setCheckAnswer] = useState<number | null>(null);
+  const [completingLesson, setCompletingLesson] = useState(false);
+  const [generatedBanner, setGeneratedBanner] = useState<{ title: string; lessonIdx: number } | null>(null);
+
+  const selectedCourse =
+    courseList.find((c) => c.id === selectedCourseId) || courseList[0];
 
   // Videos state
   const [videoCat, setVideoCat] = useState<string>('All');
@@ -62,14 +73,15 @@ export const ExplorerAcademyVideosModule: React.FC<ExplorerAcademyVideosProps> =
               Follow step-by-step lessons anchored in Scripture with quick knowledge checks. Completion certificates recognize app learning milestones (not academic or ecclesiastical accreditation).
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
-              {ACADEMY_COURSES.map((c) => (
+              {courseList.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => {
-                    setSelectedCourse(c);
+                    setSelectedCourseId(c.id);
                     setActiveLessonIdx(0);
                     setCheckAnswer(null);
+                    setGeneratedBanner(null);
                   }}
                   className={`px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
                     selectedCourse.id === c.id
@@ -196,15 +208,53 @@ export const ExplorerAcademyVideosModule: React.FC<ExplorerAcademyVideosProps> =
                   {activeLesson.knowledgeCheck.explanation}
                 </p>
               )}
-              <button
-                type="button"
-                onClick={() => onCompleteLesson(activeLesson.id)}
-                className="px-5 py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-xs font-semibold cursor-pointer"
-              >
-                {completedLessons.includes(activeLesson.id)
-                  ? 'Lesson Completed'
-                  : 'Mark Lesson Complete'}
-              </button>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={completingLesson}
+                  onClick={async () => {
+                    if (completingLesson) return;
+                    setCompletingLesson(true);
+                    setGeneratedBanner(null);
+                    try {
+                      const prevLen = selectedCourse.lessons.length;
+                      const created = await onCompleteLesson(activeLesson.id, selectedCourse.id);
+                      if (created) {
+                        setGeneratedBanner({
+                          title: created.title,
+                          lessonIdx: prevLen,
+                        });
+                      }
+                    } finally {
+                      setCompletingLesson(false);
+                    }
+                  }}
+                  className="px-5 py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {completingLesson && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                  <span>
+                    {completingLesson
+                      ? 'Completing & Generating Next Lesson…'
+                      : completedLessons.includes(activeLesson.id)
+                        ? 'Lesson Completed · Generate Next Lesson'
+                        : 'Mark Lesson Complete'}
+                  </span>
+                </button>
+
+                {generatedBanner && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveLessonIdx(generatedBanner.lessonIdx);
+                      setCheckAnswer(null);
+                      setGeneratedBanner(null);
+                    }}
+                    className="px-4 py-2.5 rounded-lg border border-[#D5AD59] text-xs font-bold text-[#103B2D] dark:text-[#D5AD59] cursor-pointer"
+                  >
+                    Open New Lesson: {generatedBanner.title} →
+                  </button>
+                )}
+              </div>
             </div>
           </article>
         </div>

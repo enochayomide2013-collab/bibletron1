@@ -1,4 +1,4 @@
-import {
+import type {
   AcademyCourse,
   BibleGameDetail,
   BiblicalLocation,
@@ -9,6 +9,7 @@ import {
   TimelinePeriod,
 } from '../types/bibletron.ts';
 import { BIBLE_BOOKS } from './bibleBooks.ts';
+import { generateThirteenBookChallenges } from './bookGameBank.ts';
 
 export const QUIZ_QUESTION_BANK: QuizQuestionServer[] = [
   {
@@ -37,14 +38,19 @@ export const QUIZ_QUESTION_BANK: QuizQuestionServer[] = [
   },
   {
     id: 'q03',
-    type: 'true_false',
+    type: 'multiple_choice',
     difficulty: 'Beginner',
     points: 5,
-    topic: 'Wisdom Literature',
-    prompt: 'True or False: Psalm 23 opens with the declaration, "The LORD is my shepherd; I shall not want."',
-    options: ['True', 'False'],
+    topic: 'Wisdom Literature · Psalms',
+    prompt: 'How does Psalm 23 open in its declaration of trust in God’s care?',
+    options: [
+      'The LORD is my shepherd; I shall not want',
+      'Lift up your heads, O ye gates',
+      'By the rivers of Babylon we sat down',
+      'Praise ye the LORD from the heavens',
+    ],
     correctIndex: 0,
-    explanation: 'Psalm 23 is one of the best-known shepherd psalms attributed to David.',
+    explanation: 'Psalm 23 opens with David’s well-known confession: "The LORD is my shepherd; I shall not want."',
     scriptureReference: { bookId: 'PSA', bookName: 'Psalms', chapter: 23, verseStart: 1, label: 'Psalm 23:1' },
   },
   {
@@ -155,15 +161,20 @@ export const QUIZ_QUESTION_BANK: QuizQuestionServer[] = [
   },
   {
     id: 'q12',
-    type: 'true_false',
+    type: 'multiple_choice',
     difficulty: 'Beginner',
     points: 5,
-    topic: 'New Testament · Epistles',
-    prompt: 'True or False: The shortest letter in the Pauline corpus, Philemon, has only 1 chapter.',
-    options: ['True', 'False'],
+    topic: 'Old Testament · Joshua',
+    prompt: 'What exhortation does Joshua 1:9 give as Israel prepares to cross the Jordan River?',
+    options: [
+      'Be strong and of a good courage; be not afraid',
+      'Wait seven years before speaking',
+      'Return to the wilderness of Paran',
+      'Remain silent inside Jericho',
+    ],
     correctIndex: 0,
-    explanation: 'Philemon is a single-chapter personal letter appealing for reconciliation between Philemon and Onesimus.',
-    scriptureReference: { bookId: 'PHM', bookName: 'Philemon', chapter: 1, verseStart: 1, label: 'Philemon 1:1' },
+    explanation: 'Joshua 1:9 encourages Joshua with the promise that the LORD his God is with him wherever he goes.',
+    scriptureReference: { bookId: 'JOS', bookName: 'Joshua', chapter: 1, verseStart: 9, label: 'Joshua 1:9' },
   },
   {
     id: 'q13',
@@ -249,14 +260,19 @@ export const QUIZ_QUESTION_BANK: QuizQuestionServer[] = [
   },
   {
     id: 'q19',
-    type: 'true_false',
+    type: 'multiple_choice',
     difficulty: 'Intermediate',
     points: 10,
-    topic: 'Bible Structure',
-    prompt: 'True or False: There are 39 books in the Old Testament and 27 books in the New Testament, totaling 66 books.',
-    options: ['True', 'False'],
+    topic: 'New Testament · Pastoral Epistles',
+    prompt: 'According to 2 Timothy 3:16, what is all Scripture profitable for?',
+    options: [
+      'Doctrine, reproof, correction, and instruction in righteousness',
+      'Only calculating ancient royal taxes',
+      'Constructing coastal shipyards',
+      'Replacing local hospitality altogether',
+    ],
     correctIndex: 0,
-    explanation: 'The Protestant Christian canon contains 39 Old Testament books and 27 New Testament books (66 total).',
+    explanation: 'In 2 Timothy 3:16–17, Paul teaches that Scripture equips believers thoroughly for every good work.',
     scriptureReference: { bookId: '2TI', bookName: '2 Timothy', chapter: 3, verseStart: 16, label: '2 Timothy 3:16' },
   },
   {
@@ -387,59 +403,9 @@ const FEATURED_GAME_CHALLENGES: Record<string, GameChallenge[]> = {
 };
 
 export function getGameDetailForBook(bookId: string): BibleGameDetail {
-  const book = BIBLE_BOOKS.find((b) => b.bookId === bookId) ?? BIBLE_BOOKS[0];
-  const preset = FEATURED_GAME_CHALLENGES[book.gameId];
-
-  const challenges: GameChallenge[] = preset ?? [
-    {
-      id: `${book.bookId}_c1`,
-      stageTitle: `Stage 1 · Historical Setting of ${book.name}`,
-      challengeType: 'quiz',
-      narrative: book.description,
-      prompt: `Which biblical era and background accurately fits the Book of ${book.name}?`,
-      options: [
-        book.era,
-        'Medieval Europe (~1200 AD)',
-        'Industrial Revolution (~1800 AD)',
-        'Modern Digital Age',
-      ],
-      correctAnswer: book.era,
-      explanation: `${book.name} belongs to the ${book.testament === 'old' ? 'Old' : 'New'} Testament (${book.category}) and is situated in: ${book.historicalBackground}`,
-      scriptureRef: { bookId: book.bookId, bookName: book.name, chapter: 1, verseStart: 1, label: `${book.name} 1:1` },
-    },
-    {
-      id: `${book.bookId}_c2`,
-      stageTitle: `Stage 2 · Core Themes & Message`,
-      challengeType: 'decision',
-      narrative: `Historical note: ${book.historicalBackground}`,
-      prompt: `Which of the following is a central theme emphasized in ${book.name}?`,
-      options: [
-        book.mainThemes[0],
-        'Imperial Taxation Codes Only',
-        'Architectural Plumbing Standards',
-        'Unrelated Maritime Law',
-      ],
-      correctAnswer: book.mainThemes[0],
-      explanation: `Key themes of ${book.name} include: ${book.mainThemes.join(', ')}.`,
-      scriptureRef: { bookId: book.bookId, bookName: book.name, chapter: 1, verseStart: 1, label: `${book.name} 1` },
-    },
-    {
-      id: `${book.bookId}_c3`,
-      stageTitle: `Stage 3 · Key Figures & Scope`,
-      challengeType: 'match',
-      narrative: `${book.name} unfolds across ${book.chapterCount} ${book.chapterCount === 1 ? 'chapter' : 'chapters'}.`,
-      prompt: `Which figure is directly associated with ${book.name}?`,
-      options: [
-        book.keyCharacters[0] || book.author,
-        'Julius Caesar of Gaul',
-        'Hammurabi of Babylon (unrelated)',
-        'Aristotle of Athens',
-      ],
-      correctAnswer: book.keyCharacters[0] || book.author,
-      explanation: `Key figures in ${book.name} include ${book.keyCharacters.join(', ')}, across ${book.chapterCount} chapters.`,
-      scriptureRef: { bookId: book.bookId, bookName: book.name, chapter: Math.min(2, book.chapterCount), verseStart: 1, label: `${book.name} ${Math.min(2, book.chapterCount)}` },
-    },
-  ];
+  const book = BIBLE_BOOKS.find((b) => b.bookId === bookId.toUpperCase()) ?? BIBLE_BOOKS[0];
+  const preset = FEATURED_GAME_CHALLENGES[book.gameId] || [];
+  const challenges: GameChallenge[] = generateThirteenBookChallenges(book, preset);
 
   return {
     gameId: book.gameId,
@@ -449,7 +415,7 @@ export function getGameDetailForBook(bookId: string): BibleGameDetail {
     template: book.gameTemplate,
     difficulty: book.chapterCount > 35 ? 'Scholarly' : book.chapterCount > 12 ? 'Moderate' : 'Accessible',
     objective: `Explore the core message, historical context, and key moments of ${book.name} through interactive ${book.gameTemplate.toLowerCase()} challenges.`,
-    instructions: `Read each scenario carefully, connect it with the biblical setting of ${book.name}, and complete all 3 stages to earn your ${book.name} Mastery crest.`,
+    instructions: `Read each scenario carefully, connect it with the biblical setting of ${book.name}, and complete all ${challenges.length} stages to earn your ${book.name} Mastery crest.`,
     learningObjectives: [
       `Understand the historical setting of ${book.name} (${book.era})`,
       ...book.mainThemes.slice(0, 2).map((t) => `Connect the theme of "${t}" to Scripture`),

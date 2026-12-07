@@ -112,6 +112,7 @@ export const PrayerMeditationModule: React.FC<PrayerMeditationModuleProps> = ({
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscRef = useRef<OscillatorNode | null>(null);
+  const prayerInFlightRef = useRef(false);
 
   useEffect(() => {
     if (!sessionActive || paused) return;
@@ -169,6 +170,8 @@ export const PrayerMeditationModule: React.FC<PrayerMeditationModuleProps> = ({
 
   const handleGeneratePrayer = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (prayerInFlightRef.current) return;
+    prayerInFlightRef.current = true;
     setGenerating(true);
     setPrayerError('');
     setPrayerSavedBanner('');
@@ -184,11 +187,40 @@ export const PrayerMeditationModule: React.FC<PrayerMeditationModuleProps> = ({
         }),
       });
       const data = await safeParseResponseJson(r);
-      if (!r.ok) throw new Error(data.error || 'Could not generate prayer.');
-      setGeneratedPrayer(data.prayer);
+      if (!r.ok || data?.success === false) {
+        throw new Error(data?.error || `Prayer service returned status ${r.status}. Please try again.`);
+      }
+
+      const entry: PrayerEntry | null =
+        data?.prayerEntry && typeof data.prayerEntry === 'object'
+          ? data.prayerEntry
+          : data?.prayer && typeof data.prayer === 'object'
+            ? data.prayer
+            : typeof data?.prayer === 'string' && typeof data?.title === 'string'
+              ? {
+                  id: `pry_${Date.now()}`,
+                  category: prayerCategory,
+                  title: data.title,
+                  prayer: data.prayer,
+                  supportingVerses: Array.isArray(data.supportingVerses) ? data.supportingVerses : [],
+                  reflection: typeof data.reflection === 'string' ? data.reflection : '',
+                  isPrivate: true,
+                  createdAt: new Date().toISOString(),
+                }
+              : null;
+
+      if (!entry || !entry.prayer || !entry.title) {
+        throw new Error('Prayer service returned an incomplete response. Please try again.');
+      }
+      setGeneratedPrayer(entry);
     } catch (err: unknown) {
-      setPrayerError(err instanceof Error ? err.message : 'Unable to generate prayer.');
+      setPrayerError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach the Prayer Room service. Please check your connection and retry.'
+      );
     } finally {
+      prayerInFlightRef.current = false;
       setGenerating(false);
     }
   };
@@ -316,7 +348,12 @@ export const PrayerMeditationModule: React.FC<PrayerMeditationModuleProps> = ({
           </form>
 
           {prayerError && (
-            <p className="text-sm text-red-600 dark:text-red-300">{prayerError}</p>
+            <div
+              role="alert"
+              className="p-3.5 rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-950/30 text-sm text-red-700 dark:text-red-200"
+            >
+              {prayerError}
+            </div>
           )}
 
           {generatedPrayer && (
@@ -370,11 +407,12 @@ export const PrayerMeditationModule: React.FC<PrayerMeditationModuleProps> = ({
                 </button>
                 <button
                   type="button"
+                  disabled={generating}
                   onClick={() => handleGeneratePrayer()}
-                  className="px-4 py-2 rounded-lg border border-[#103B2D]/20 dark:border-[#D5AD59]/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#103B2D]/20 dark:border-[#D5AD59]/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Regenerate</span>
+                  <RefreshCw className={`w-3.5 h-3.5 ${generating ? 'animate-spin' : ''}`} />
+                  <span>{generating ? 'Composing…' : 'Regenerate'}</span>
                 </button>
               </div>
 

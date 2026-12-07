@@ -1,4 +1,4 @@
-import { BibleBook } from '../types/bibletron.ts';
+import type { BibleBook } from '../types/bibletron.ts';
 
 export const BIBLE_BOOKS: BibleBook[] = [
   {

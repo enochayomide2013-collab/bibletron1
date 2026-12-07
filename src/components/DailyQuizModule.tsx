@@ -1,5 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { BookOpen, CheckCircle2, ChevronRight, Trophy, XCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  BookOpen,
+  CheckCircle2,
+  ChevronRight,
+  RefreshCw,
+  ShieldCheck,
+  Trophy,
+  XCircle,
+} from 'lucide-react';
 import { safeParseResponseJson } from '../utils/safeJson.ts';
 import {
   QuizAttemptSummary,
@@ -26,27 +35,65 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
   const [phase, setPhase] = useState<'dashboard' | 'session' | 'results' | 'history'>('dashboard');
   const [quizDate, setQuizDate] = useState('');
   const [questions, setQuestions] = useState<QuizQuestionClient[]>([]);
+  const [otCount, setOtCount] = useState(10);
+  const [ntCount, setNtCount] = useState(10);
+  const [quizSource, setQuizSource] = useState<string>('verified');
+  const [quizNotice, setQuizNotice] = useState<string>('');
   const [alreadyCompleted, setAlreadyCompleted] = useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<QuizSubmissionResult | null>(null);
   const [mistakesOnly, setMistakesOnly] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadingStage, setLoadingStage] = useState('Checking today’s quiz schedule…');
+  const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/quiz/today')
-      .then((r) => safeParseResponseJson(r))
-      .then((data) => {
-        setQuizDate(data.date);
-        setQuestions(data.questions || []);
-        setAlreadyCompleted(Boolean(data.alreadyCompleted));
-      })
-      .finally(() => setLoading(false));
+  const loadTodayQuiz = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg('');
+    setLoadingStage('Preparing today’s 20-question quiz (10 Old & 10 New Testament)…');
+
+    const progressTimer = window.setTimeout(() => {
+      setLoadingStage('Verifying Scripture references and answer accuracy…');
+    }, 900);
+
+    try {
+      const r = await fetch('/api/quiz/today');
+      const data = await safeParseResponseJson(r);
+      if (!r.ok) {
+        throw new Error(data?.error || `Unable to load Daily Bible Quiz (${r.status}).`);
+      }
+      if (!Array.isArray(data?.questions) || data.questions.length === 0) {
+        throw new Error('Daily Bible Quiz returned no verified questions. Please retry.');
+      }
+      setQuizDate(data.date || '');
+      setQuestions(data.questions);
+      setOtCount(Number(data.oldTestamentCount ?? 10));
+      setNtCount(Number(data.newTestamentCount ?? 10));
+      setQuizSource(String(data.source || 'verified'));
+      setQuizNotice(typeof data.notice === 'string' ? data.notice : '');
+      setAlreadyCompleted(Boolean(data.alreadyCompleted));
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Could not load today’s verified Daily Bible Quiz.'
+      );
+    } finally {
+      window.clearTimeout(progressTimer);
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    loadTodayQuiz();
+  }, [loadTodayQuiz]);
+
   const handleSubmitQuiz = async () => {
+    if (submitting) return;
     setSubmitting(true);
+    setErrorMsg('');
     try {
       const r = await fetch('/api/quiz/submit', {
         method: 'POST',
@@ -54,10 +101,21 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
         body: JSON.stringify({ answers }),
       });
       const data = await safeParseResponseJson(r);
+      if (!r.ok) {
+        throw new Error(data?.error || `Failed to verify quiz submission (${r.status}).`);
+      }
       setResult(data);
       setAlreadyCompleted(true);
-      onQuizSubmitted(data, data.quizHistory || quizHistory, data.statistics?.quizPoints ?? totalQuizPoints);
+      onQuizSubmitted(
+        data,
+        data.quizHistory || quizHistory,
+        data.statistics?.quizPoints ?? totalQuizPoints
+      );
       setPhase('results');
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to grade quiz right now. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -75,7 +133,7 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
             Daily Bible Quiz
           </h1>
           <p className="text-xs text-[#4C5B53] dark:text-[#B8C8BE]">
-            20 verified questions · Balanced across Old & New Testaments · {quizDate}
+            {questions.length || 20} verified questions · {otCount} Old Testament & {ntCount} New Testament · {quizDate || 'Today'}
           </p>
         </div>
         <div className="flex items-center gap-2 p-1 rounded-lg bg-[#DCE8DF] dark:bg-[#103B2D]">
@@ -104,24 +162,65 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
         </div>
       </div>
 
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5 text-sm text-red-700 dark:text-red-200">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{errorMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadTodayQuiz}
+            className="px-3.5 py-1.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
       {loading ? (
-        <div className="py-16 text-center text-sm text-[#4C5B53] dark:text-[#DCE8DF]">
-          Loading today’s verified 20-question quiz…
+        <div className="rounded-2xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] py-16 px-6 text-center space-y-3">
+          <RefreshCw className="w-6 h-6 mx-auto text-[#D5AD59] animate-spin" />
+          <div className="text-sm font-semibold text-[#103B2D] dark:text-[#F6F1E6]">
+            {loadingStage}
+          </div>
+          <p className="text-xs text-[#4C5B53] dark:text-[#B8C8BE]">
+            Validating every answer against Scripture before publishing today’s quiz.
+          </p>
         </div>
       ) : (
         <>
           {phase === 'dashboard' && (
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
               <div className="md:col-span-8 rounded-2xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 sm:p-8 space-y-5">
-                <div className="text-xs font-semibold text-[#D5AD59]">
-                  {alreadyCompleted ? 'Completed Today · Practice Review Available' : 'Ready for Today'}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-[#D5AD59]">
+                    {alreadyCompleted ? 'Completed Today · Practice Review Available' : 'Ready for Today'}
+                  </div>
+                  <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-[#D5AD59]">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>
+                      Verified ({otCount} OT + {ntCount} NT)
+                      {quizSource === 'ai_verified' ? ' · Daily AI' : ''}
+                    </span>
+                  </div>
                 </div>
                 <h2 className="text-2xl font-bold text-[#103B2D] dark:text-[#F6F1E6]">
-                  20 Questions Across Scripture & History
+                  20 Verified Questions Across Old & New Testaments
                 </h2>
                 <p className="text-sm text-[#4C5B53] dark:text-[#DCE8DF] leading-relaxed">
-                  Includes multiple choice, true/false, fill-in-the-blank, character matching, chronological ordering, and scripture identification. Answers are graded server-side upon submission so every explanation remains fresh.
+                  Every daily quiz balances 10 Old Testament and 10 New Testament multiple-choice questions, verified against Scripture references and graded server-side upon submission.
                 </p>
+
+                {quizNotice && (
+                  <p className="text-xs text-[#4C5B53] dark:text-[#B8C8BE] italic">
+                    Note: {quizNotice}
+                  </p>
+                )}
 
                 <div className="grid grid-cols-3 gap-3 pt-2 text-xs">
                   <div className="p-3 rounded-xl border border-[#103B2D]/10 dark:border-[#D5AD59]/20">
@@ -140,12 +239,13 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
 
                 <button
                   type="button"
+                  disabled={questions.length === 0}
                   onClick={() => {
                     setCurrentIdx(0);
                     setAnswers({});
                     setPhase('session');
                   }}
-                  className="px-6 py-3 rounded-xl bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                  className="px-6 py-3 rounded-xl bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <Trophy className="w-4 h-4" />
                   <span>{alreadyCompleted ? 'Retake as Practice' : 'Start Today’s 20-Question Quiz'}</span>
@@ -176,13 +276,13 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
 
           {phase === 'session' && currentQ && (
             <div className="rounded-2xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 sm:p-8 space-y-6">
-              <div className="flex items-center justify-between text-xs text-[#4C5B53] dark:text-[#B8C8BE]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4C5B53] dark:text-[#B8C8BE]">
                 <span className="font-semibold">
                   Question <span className="font-mono-num">{currentIdx + 1}</span> of{' '}
                   <span className="font-mono-num">{questions.length}</span> · {currentQ.topic}
                 </span>
                 <span className="font-mono-num font-semibold text-[#D5AD59]">
-                  {currentQ.difficulty} · {currentQ.points} pts
+                  {currentQ.testament === 'old' ? 'Old Testament' : 'New Testament'} · {currentQ.difficulty} · {currentQ.points} pts
                 </span>
               </div>
 
@@ -191,6 +291,30 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
                   className="h-full bg-[#D5AD59] transition-all"
                   style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}
                 />
+              </div>
+
+              {/* 20-question jump strip */}
+              <div className="flex flex-wrap gap-1.5">
+                {questions.map((q, idx) => {
+                  const isAnswered = typeof answers[q.id] === 'number';
+                  const isCurrent = idx === currentIdx;
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => setCurrentIdx(idx)}
+                      className={`w-7 h-7 rounded-md text-[11px] font-mono-num font-semibold border cursor-pointer ${
+                        isCurrent
+                          ? 'bg-[#D5AD59] text-[#09271E] border-[#D5AD59]'
+                          : isAnswered
+                            ? 'bg-[#103B2D] text-[#F6F1E6] border-[#103B2D]'
+                            : 'border-[#103B2D]/20 dark:border-[#D5AD59]/25'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
               </div>
 
               <h2 className="text-xl font-bold text-[#103B2D] dark:text-[#F6F1E6] leading-snug">
@@ -258,7 +382,7 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
               <div className="rounded-2xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <div>
                   <div className="text-xs font-semibold text-[#D5AD59]">
-                    Quiz Verified · {result.date}
+                    Quiz Completed & Verified · {result.date}
                   </div>
                   <h2 className="mt-1 text-3xl font-bold font-mono-num text-[#103B2D] dark:text-[#F6F1E6]">
                     {result.score} / {result.maxScore} pts
@@ -289,39 +413,49 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
               <div className="space-y-3">
                 {result.breakdown
                   .filter((b) => (mistakesOnly ? !b.isCorrect : true))
-                  .map((b, idx) => (
-                    <div
-                      key={b.questionId}
-                      className="rounded-xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-5 space-y-2"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2 text-xs font-semibold">
-                          {b.isCorrect ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-300 shrink-0" />
-                          ) : (
-                            <XCircle className="w-4 h-4 text-red-600 dark:text-red-300 shrink-0" />
-                          )}
-                          <span>
-                            Question {idx + 1} · {b.isCorrect ? `Correct (+${b.pointsEarned} pts)` : 'Needs Review'}
-                          </span>
+                  .map((b, idx) => {
+                    const qObj = questions.find((q) => q.id === b.questionId);
+                    const correctAnswerText =
+                      qObj && b.correctIndex >= 0 ? qObj.options[b.correctIndex] : undefined;
+                    return (
+                      <div
+                        key={b.questionId}
+                        className="rounded-xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-5 space-y-2"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-2 text-xs font-semibold">
+                            {b.isCorrect ? (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-300 shrink-0" />
+                            ) : (
+                              <XCircle className="w-4 h-4 text-red-600 dark:text-red-300 shrink-0" />
+                            )}
+                            <span>
+                              Question {idx + 1} · {b.isCorrect ? `Correct (+${b.pointsEarned} pts)` : 'Needs Review'}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onOpenReference(b.scriptureReference)}
+                            className="text-xs font-semibold text-[#103B2D] dark:text-[#D5AD59] inline-flex items-center gap-1 underline shrink-0 cursor-pointer"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>{b.scriptureReference.label}</span>
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => onOpenReference(b.scriptureReference)}
-                          className="text-xs font-semibold text-[#103B2D] dark:text-[#D5AD59] inline-flex items-center gap-1 underline shrink-0 cursor-pointer"
-                        >
-                          <BookOpen className="w-3.5 h-3.5" />
-                          <span>{b.scriptureReference.label}</span>
-                        </button>
+                        <p className="text-sm font-semibold text-[#103B2D] dark:text-[#F6F1E6]">
+                          {b.prompt}
+                        </p>
+                        {correctAnswerText && (
+                          <p className="text-xs font-semibold text-emerald-700 dark:text-[#D5AD59]">
+                            Verified Answer: {correctAnswerText}
+                          </p>
+                        )}
+                        <p className="text-xs text-[#4C5B53] dark:text-[#DCE8DF] leading-relaxed">
+                          {b.explanation}
+                        </p>
                       </div>
-                      <p className="text-sm font-semibold text-[#103B2D] dark:text-[#F6F1E6]">
-                        {b.prompt}
-                      </p>
-                      <p className="text-xs text-[#4C5B53] dark:text-[#DCE8DF] leading-relaxed">
-                        {b.explanation}
-                      </p>
-                    </div>
-                  ))}
+                    );
+                  })}
               </div>
             </div>
           )}

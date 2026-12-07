@@ -1,4 +1,4 @@
-import { BCStatePayload } from '../types/bibletron.ts';
+import type { BCStatePayload } from '../types/bibletron.ts';
 
 export function createInitialBCState(): BCStatePayload {
   const nowIso = new Date().toISOString();
