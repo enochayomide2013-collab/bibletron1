@@ -25,6 +25,7 @@ import {
 
 export default function App() {
   const [state, setState] = useState<AppStatePayload | null>(null);
+  const [authToken, setAuthToken] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [activeModule, setActiveModule] = useState<AppModule>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -277,19 +278,61 @@ export default function App() {
       <OnboardingFlow
         initialPrefs={state.user.preferences}
         onThemePreview={applyTheme}
+        onSignIn={async ({ email, password }) => {
+          const r = await fetch('/api/auth/signin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await safeParseResponseJson(r);
+          if (!r.ok || !data.user) {
+            throw new Error(data.error || 'Incorrect email or password.');
+          }
+          try {
+            localStorage.removeItem('bibletron_bc_display_name');
+          } catch {
+            // ignore storage errors
+          }
+          setAuthToken(typeof data.token === 'string' ? data.token : '');
+          applyTheme(data.user.preferences?.theme || 'light');
+          setState((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  user: data.user,
+                  bc: data.bc || prev.bc,
+                }
+              : prev
+          );
+          setActiveModule('home');
+        }}
         onComplete={async (payload) => {
-          const themeChoice = (payload as any).theme || 'light';
+          const themeChoice = payload.theme || 'light';
+          const r = await fetch('/api/user/onboarding', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await safeParseResponseJson(r);
+          if (!r.ok) {
+            throw new Error(data.error || 'Unable to complete sign up.');
+          }
+          try {
+            localStorage.removeItem('bibletron_bc_display_name');
+          } catch {
+            // ignore storage errors
+          }
           applyTheme(themeChoice);
-
-          // Optimistically update state immediately so user enters BIBLETRON without delay
+          setAuthToken(typeof data.token === 'string' ? data.token : '');
           setState((prev) => {
             if (!prev) return prev;
             return {
               ...prev,
-              user: {
+              user: data.user || {
                 ...prev.user,
                 displayName: payload.displayName || prev.user.displayName,
                 email: payload.email || prev.user.email,
+                isGuest: payload.isGuest,
                 onboarded: true,
                 preferences: {
                   ...prev.user.preferences,
@@ -297,19 +340,10 @@ export default function App() {
                   theme: themeChoice,
                 },
               },
+              bc: data.bc || prev.bc,
             };
           });
-
-          // Sync with backend in background
-          try {
-            await fetch('/api/user/onboarding', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            });
-          } catch {
-            // ignore background sync error
-          }
+          setActiveModule('home');
         }}
       />
     );
@@ -597,14 +631,38 @@ export default function App() {
           <JournalFellowshipProfileAdmin
             mode={activeModule}
             state={state}
+            isSignedIn={Boolean(authToken) || !state.user.isGuest}
             draftJournalVerse={draftJournalVerse}
             onClearDraftJournal={() => setDraftJournalVerse(null)}
             onJournalChange={(journalEntries) =>
               setState((prev) => (prev ? { ...prev, journalEntries } : prev))
             }
             onUpdatePreferences={handleUpdatePreferences}
+            onSignOut={async () => {
+              try {
+                await fetch('/api/auth/signout', { method: 'POST' });
+              } catch {
+                // ignore transient network failure
+              }
+              setAuthToken('');
+              try {
+                localStorage.removeItem('bibletron_bc_display_name');
+              } catch {
+                // ignore
+              }
+              setState((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      user: { ...prev.user, isGuest: true, onboarded: false },
+                    }
+                  : prev
+              );
+              setActiveModule('home');
+            }}
             onResetAccount={async () => {
               await fetch('/api/user/reset', { method: 'POST' });
+              setAuthToken('');
               await hydrateState();
               setActiveModule('home');
             }}

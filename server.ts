@@ -113,7 +113,43 @@ function isValidAdminToken(authHeader?: string): boolean {
   }
 }
 
+function hashUserPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyUserPassword(password: string, storedHash: string): boolean {
+  const [salt, keyHex] = storedHash.split(':');
+  if (!salt || !keyHex) return false;
+  const keyBuf = Buffer.from(keyHex, 'hex');
+  const derived = crypto.scryptSync(password, salt, 64);
+  if (keyBuf.length !== derived.length) return false;
+  return crypto.timingSafeEqual(keyBuf, derived);
+}
+
+function issueUserToken(userId: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({ role: 'member', userId, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }),
+    'utf8'
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', ADMIN_SIGNING_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+interface RegisteredAccount {
+  id: string;
+  displayName: string;
+  email: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
 interface ServerStore extends AppStatePayload {
+  accounts?: RegisteredAccount[];
   dailyQuizzes?: Record<string, DailyQuizRecord>;
   generatedCourseLessons?: Record<string, AcademyLesson[]>;
   auditLogs: { id: string; actor: string; action: string; module: string; timestamp: string }[];
@@ -230,6 +266,7 @@ function createInitialStore(): ServerStore {
     conversations: [],
     fellowshipRooms: INITIAL_FELLOWSHIP_ROOMS,
     bc: createInitialBCState(),
+    accounts: [],
     auditLogs: [
       {
         id: 'audit_1',
@@ -1183,12 +1220,131 @@ async function startServer() {
     }
   });
 
+  // Auth & User Onboarding
+  app.post('/api/auth/signup', (req: Request, res: Response) => {
+    const body = req.body ?? {};
+    const displayName = typeof body.displayName === 'string' ? body.displayName.trim() : '';
+    const emailRaw = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+
+    if (!displayName) {
+      return res.status(400).json({ error: 'Display name is required to sign up.' });
+    }
+    if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+    if (password && password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    }
+
+    if (!Array.isArray(store.accounts)) store.accounts = [];
+    if (emailRaw && store.accounts.some((acc) => acc.email === emailRaw)) {
+      return res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
+    }
+
+    const accountId = `user_${crypto.randomUUID().slice(0, 12)}`;
+    const resolvedEmail = emailRaw || `${accountId}@bibletron.app`;
+
+    if (password) {
+      store.accounts.push({
+        id: accountId,
+        displayName,
+        email: resolvedEmail,
+        passwordHash: hashUserPassword(password),
+        createdAt: new Date().toISOString(),
+      });
+    }
+
+    const prefs = body.preferences ?? {};
+    store.user = {
+      ...store.user,
+      id: accountId,
+      displayName,
+      email: resolvedEmail,
+      isGuest: false,
+      onboarded: true,
+      role: 'user',
+      preferences: {
+        ...store.user.preferences,
+        translation: body.translation || prefs.translation || store.user.preferences.translation,
+        readingLevel: body.readingLevel || prefs.readingLevel || store.user.preferences.readingLevel,
+        interests: Array.isArray(body.interests || prefs.interests)
+          ? (body.interests || prefs.interests)
+          : store.user.preferences.interests,
+        theme: body.theme || prefs.theme || store.user.preferences.theme,
+        fontSize:
+          typeof (body.fontSize ?? prefs.fontSize) === 'number'
+            ? (body.fontSize ?? prefs.fontSize)
+            : store.user.preferences.fontSize,
+        dailyReminder:
+          typeof (body.dailyReminder ?? prefs.dailyReminder) === 'boolean'
+            ? (body.dailyReminder ?? prefs.dailyReminder)
+            : store.user.preferences.dailyReminder,
+        reminderTime: body.reminderTime || prefs.reminderTime || store.user.preferences.reminderTime,
+      },
+    };
+    store.bc.profile = {
+      ...store.bc.profile,
+      userId: accountId,
+      displayName,
+    };
+
+    const token = issueUserToken(accountId);
+    saveStore();
+    syncBC('profile:updated');
+    res.json({ ok: true, user: store.user, bc: store.bc, token });
+  });
+
+  app.post('/api/auth/signin', (req: Request, res: Response) => {
+    const emailRaw = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!emailRaw || !password) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+    const accounts = Array.isArray(store.accounts) ? store.accounts : [];
+    const matched = accounts.find((acc) => acc.email === emailRaw);
+    if (!matched || !verifyUserPassword(password, matched.passwordHash)) {
+      return res.status(401).json({ error: 'Incorrect email or password.' });
+    }
+
+    store.user = {
+      ...store.user,
+      id: matched.id,
+      displayName: matched.displayName,
+      email: matched.email,
+      isGuest: false,
+      onboarded: true,
+    };
+    store.bc.profile = {
+      ...store.bc.profile,
+      userId: matched.id,
+      displayName: matched.displayName,
+    };
+
+    const token = issueUserToken(matched.id);
+    saveStore();
+    syncBC('profile:updated');
+    res.json({ ok: true, user: store.user, bc: store.bc, token });
+  });
+
+  app.post('/api/auth/signout', (_req: Request, res: Response) => {
+    store.user = {
+      ...store.user,
+      isGuest: true,
+      onboarded: false,
+    };
+    saveStore();
+    res.json({ ok: true, user: store.user });
+  });
+
   // User onboarding & preferences
   app.post('/api/user/onboarding', (req: Request, res: Response) => {
     const body = req.body ?? {};
     const prefs = body.preferences ?? {};
+    const isGuest = Boolean(body.isGuest);
     const displayName = body.displayName || prefs.displayName;
     const email = body.email || prefs.email;
+    const password = typeof body.password === 'string' ? body.password : '';
     const theme = body.theme || prefs.theme;
     const readingLevel = body.readingLevel || prefs.readingLevel;
     const translation = body.translation || prefs.translation;
@@ -1197,10 +1353,48 @@ async function startServer() {
     const dailyReminder = body.dailyReminder ?? prefs.dailyReminder;
     const reminderTime = body.reminderTime || prefs.reminderTime;
 
+    const cleanName =
+      typeof displayName === 'string' && displayName.trim()
+        ? displayName.trim()
+        : isGuest
+        ? 'Guest Reader'
+        : store.user.displayName || 'Scholar';
+    const cleanEmail =
+      typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : store.user.email;
+
+    if (!isGuest && password) {
+      if (password.length < 6) {
+        return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+      }
+      if (!Array.isArray(store.accounts)) store.accounts = [];
+      const existing = cleanEmail ? store.accounts.find((acc) => acc.email === cleanEmail) : undefined;
+      if (existing) {
+        return res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
+      }
+    }
+
+    const nextUserId =
+      !isGuest && (store.user.isGuest || password)
+        ? `user_${crypto.randomUUID().slice(0, 12)}`
+        : store.user.id;
+
+    if (!isGuest && password && cleanEmail) {
+      if (!Array.isArray(store.accounts)) store.accounts = [];
+      store.accounts.push({
+        id: nextUserId,
+        displayName: cleanName,
+        email: cleanEmail,
+        passwordHash: hashUserPassword(password),
+        createdAt: new Date().toISOString(),
+      });
+    }
+
     store.user = {
       ...store.user,
-      displayName: typeof displayName === 'string' && displayName.trim() ? displayName.trim() : store.user.displayName,
-      email: typeof email === 'string' && email.trim() ? email.trim() : store.user.email,
+      id: nextUserId,
+      displayName: cleanName,
+      email: cleanEmail,
+      isGuest,
       onboarded: true,
       preferences: {
         ...store.user.preferences,
@@ -1213,8 +1407,16 @@ async function startServer() {
         reminderTime: reminderTime || store.user.preferences.reminderTime,
       },
     };
+    store.bc.profile = {
+      ...store.bc.profile,
+      userId: nextUserId,
+      displayName: cleanName,
+    };
+
+    const token = !isGuest ? issueUserToken(nextUserId) : undefined;
     saveStore();
-    res.json({ user: store.user });
+    syncBC('profile:updated');
+    res.json({ ok: true, user: store.user, bc: store.bc, token });
   });
 
   app.post('/api/user/preferences', (req: Request, res: Response) => {

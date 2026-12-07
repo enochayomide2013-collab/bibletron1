@@ -29,8 +29,9 @@
       "meditationMinutes": 10
     },
     "lastRead": {
-      "bookId": "SNG",
-      "chapter": 2
+      "bookId": "JHN",
+      "chapter": 3,
+      "verse": 16
     }
   },
   "completedChapters": [
@@ -47,7 +48,7 @@
       "verse": 16,
       "reference": "John 3:16",
       "text": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
-      "createdAt": "2026-12-07T12:57:50.391Z"
+      "createdAt": "2026-12-07T13:35:37.558Z"
     }
   ],
   "highlights": [
@@ -57,7 +58,7 @@
       "chapter": 23,
       "verse": 1,
       "color": "gold",
-      "createdAt": "2026-12-07T12:57:50.391Z"
+      "createdAt": "2026-12-07T13:35:37.558Z"
     }
   ],
   "journalEntries": [
@@ -79,8 +80,8 @@
       ],
       "entryType": "Reflection",
       "isPrivate": true,
-      "createdAt": "2026-12-07T12:57:50.391Z",
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "createdAt": "2026-12-07T13:35:37.558Z",
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     }
   ],
   "savedPrayers": [],
@@ -92,7 +93,7 @@
       "durationMinutes": 10,
       "ambience": "Quiet Sanctuary",
       "takeaway": "Practiced slowing down before beginning morning study.",
-      "completedAt": "2026-12-07T12:57:50.391Z"
+      "completedAt": "2026-12-07T13:35:37.558Z"
     }
   ],
   "quizHistory": [],
@@ -105,7 +106,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "exo_escape": {
       "gameId": "exo_escape",
@@ -115,7 +116,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "lev_sanctuary": {
       "gameId": "lev_sanctuary",
@@ -125,7 +126,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "num_wilderness": {
       "gameId": "num_wilderness",
@@ -135,7 +136,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "deu_covenant": {
       "gameId": "deu_covenant",
@@ -145,7 +146,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "jos_jordan": {
       "gameId": "jos_jordan",
@@ -155,7 +156,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "jdg_deliverers": {
       "gameId": "jdg_deliverers",
@@ -165,7 +166,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "rut_gleaners": {
       "gameId": "rut_gleaners",
@@ -175,7 +176,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "1sa_shepherd": {
       "gameId": "1sa_shepherd",
@@ -185,7 +186,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "2sa_zion": {
       "gameId": "2sa_zion",
@@ -195,7 +196,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "1ki_temple": {
       "gameId": "1ki_temple",
@@ -205,7 +206,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "2ki_scroll": {
       "gameId": "2ki_scroll",
@@ -215,7 +216,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "1ch_lineage": {
       "gameId": "1ch_lineage",
@@ -225,7 +226,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "2ch_renewal": {
       "gameId": "2ch_renewal",
@@ -235,7 +236,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "ezr_rebuild": {
       "gameId": "ezr_rebuild",
@@ -245,7 +246,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "neh_walls": {
       "gameId": "neh_walls",
@@ -255,7 +256,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "est_susa": {
       "gameId": "est_susa",
@@ -265,7 +266,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "job_whirlwind": {
       "gameId": "job_whirlwind",
@@ -275,7 +276,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "psa_ascent": {
       "gameId": "psa_ascent",
@@ -285,7 +286,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "pro_wisdom": {
       "gameId": "pro_wisdom",
@@ -295,7 +296,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "ecc_seasons": {
       "gameId": "ecc_seasons",
@@ -305,7 +306,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "sng_garden": {
       "gameId": "sng_garden",
@@ -315,7 +316,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "isa_vision": {
       "gameId": "isa_vision",
@@ -325,7 +326,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "jer_scroll": {
       "gameId": "jer_scroll",
@@ -335,7 +336,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "lam_acrostic": {
       "gameId": "lam_acrostic",
@@ -345,7 +346,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "ezk_visions": {
       "gameId": "ezk_visions",
@@ -355,7 +356,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "dan_babylon": {
       "gameId": "dan_babylon",
@@ -365,7 +366,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.390Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "hos_covenant": {
       "gameId": "hos_covenant",
@@ -375,7 +376,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "jol_spirit": {
       "gameId": "jol_spirit",
@@ -385,7 +386,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "amo_plumbline": {
       "gameId": "amo_plumbline",
@@ -395,7 +396,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "oba_heights": {
       "gameId": "oba_heights",
@@ -405,7 +406,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "jon_voyage": {
       "gameId": "jon_voyage",
@@ -415,7 +416,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "mic_compass": {
       "gameId": "mic_compass",
@@ -425,7 +426,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "nam_refuge": {
       "gameId": "nam_refuge",
@@ -435,7 +436,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "hab_watchtower": {
       "gameId": "hab_watchtower",
@@ -445,7 +446,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "zep_remnant": {
       "gameId": "zep_remnant",
@@ -455,7 +456,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "hag_priorities": {
       "gameId": "hag_priorities",
@@ -465,7 +466,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "zec_visions": {
       "gameId": "zec_visions",
@@ -475,7 +476,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "mal_messenger": {
       "gameId": "mal_messenger",
@@ -485,7 +486,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "mat_kingdom": {
       "gameId": "mat_kingdom",
@@ -495,7 +496,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "mrk_servant": {
       "gameId": "mrk_servant",
@@ -505,7 +506,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "luk_parables": {
       "gameId": "luk_parables",
@@ -515,7 +516,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "jhn_signs": {
       "gameId": "jhn_signs",
@@ -525,7 +526,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "act_voyages": {
       "gameId": "act_voyages",
@@ -535,7 +536,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "rom_grace": {
       "gameId": "rom_grace",
@@ -545,7 +546,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "1co_love": {
       "gameId": "1co_love",
@@ -555,7 +556,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "2co_vessels": {
       "gameId": "2co_vessels",
@@ -565,7 +566,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "gal_fruit": {
       "gameId": "gal_fruit",
@@ -575,7 +576,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "eph_armor": {
       "gameId": "eph_armor",
@@ -585,7 +586,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "php_joy": {
       "gameId": "php_joy",
@@ -595,7 +596,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "col_fullness": {
       "gameId": "col_fullness",
@@ -605,7 +606,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "1th_hope": {
       "gameId": "1th_hope",
@@ -615,7 +616,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "2th_steadfast": {
       "gameId": "2th_steadfast",
@@ -625,7 +626,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "1ti_shepherd": {
       "gameId": "1ti_shepherd",
@@ -635,7 +636,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "2ti_torch": {
       "gameId": "2ti_torch",
@@ -645,7 +646,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "tit_crete": {
       "gameId": "tit_crete",
@@ -655,7 +656,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "phm_brother": {
       "gameId": "phm_brother",
@@ -665,7 +666,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "heb_faith": {
       "gameId": "heb_faith",
@@ -675,7 +676,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "jas_action": {
       "gameId": "jas_action",
@@ -685,7 +686,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "1pe_stones": {
       "gameId": "1pe_stones",
@@ -695,7 +696,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "2pe_virtue": {
       "gameId": "2pe_virtue",
@@ -705,7 +706,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "1jn_light": {
       "gameId": "1jn_light",
@@ -715,7 +716,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "2jn_truth": {
       "gameId": "2jn_truth",
@@ -725,7 +726,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "3jn_hospitality": {
       "gameId": "3jn_hospitality",
@@ -735,7 +736,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "jud_doxology": {
       "gameId": "jud_doxology",
@@ -745,7 +746,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     },
     "rev_jerusalem": {
       "gameId": "rev_jerusalem",
@@ -755,7 +756,7 @@
       "highestScore": 0,
       "xpEarned": 0,
       "masteryLevel": 0,
-      "updatedAt": "2026-12-07T12:57:50.391Z"
+      "updatedAt": "2026-12-07T13:35:37.558Z"
     }
   },
   "completedLessons": [],
@@ -900,7 +901,7 @@
         "participantNames": [],
         "muted": false,
         "archived": false,
-        "updatedAt": "2026-12-07T12:57:50.391Z",
+        "updatedAt": "2026-12-07T13:35:37.558Z",
         "messages": []
       }
     ],
@@ -934,7 +935,7 @@
         },
         "members": [],
         "messages": [],
-        "createdAt": "2026-12-07T12:57:50.391Z"
+        "createdAt": "2026-12-07T13:35:37.558Z"
       },
       {
         "id": "bc_grp_prayer",
@@ -964,7 +965,7 @@
         },
         "members": [],
         "messages": [],
-        "createdAt": "2026-12-07T12:57:50.391Z"
+        "createdAt": "2026-12-07T13:35:37.558Z"
       },
       {
         "id": "bc_grp_exodus",
@@ -993,7 +994,7 @@
         },
         "members": [],
         "messages": [],
-        "createdAt": "2026-12-07T12:57:50.391Z"
+        "createdAt": "2026-12-07T13:35:37.558Z"
       }
     ],
     "posts": [],
@@ -1014,27 +1015,21 @@
     },
     "reports": []
   },
+  "accounts": [],
   "auditLogs": [
-    {
-      "id": "audit_1796648746770",
-      "actor": "Scholar",
-      "action": "Unlocked BC Admin Console",
-      "module": "BC Admin Console",
-      "timestamp": "2026-12-07T13:05:46.770Z"
-    },
     {
       "id": "audit_1",
       "actor": "System",
       "action": "Published daily 20-question verified quiz bank",
       "module": "Quiz Management",
-      "timestamp": "2026-12-07T12:57:50.391Z"
+      "timestamp": "2026-12-07T13:35:37.558Z"
     },
     {
       "id": "audit_2",
       "actor": "System",
       "action": "Initialized 66-book game registry and Bible library",
       "module": "Bible Content",
-      "timestamp": "2026-12-07T12:57:50.391Z"
+      "timestamp": "2026-12-07T13:35:37.558Z"
     }
   ],
   "reports": []

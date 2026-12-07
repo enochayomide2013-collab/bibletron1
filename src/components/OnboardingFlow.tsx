@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, Check, Shield } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, LogIn, Shield, UserPlus } from 'lucide-react';
 import { ReadingLevel, ThemeMode, TranslationId, UserPreferences } from '../types/bibletron.ts';
 
 interface OnboardingFlowProps {
@@ -7,6 +7,7 @@ interface OnboardingFlowProps {
   onComplete: (payload: {
     displayName: string;
     email: string;
+    password?: string;
     isGuest: boolean;
     translation: TranslationId;
     readingLevel: ReadingLevel;
@@ -16,6 +17,7 @@ interface OnboardingFlowProps {
     dailyReminder: boolean;
     reminderTime: string;
   }) => Promise<void>;
+  onSignIn: (payload: { email: string; password: string }) => Promise<void>;
   onThemePreview: (theme: ThemeMode) => void;
 }
 
@@ -31,13 +33,17 @@ const INTEREST_OPTIONS = [
 export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   initialPrefs,
   onComplete,
+  onSignIn,
   onThemePreview,
 }) => {
+  const [authMode, setAuthMode] = useState<'signup' | 'signin'>('signup');
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [signInEmail, setSignInEmail] = useState('');
+  const [signInPassword, setSignInPassword] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(true);
   const [readingLevel, setReadingLevel] = useState<ReadingLevel>(initialPrefs.readingLevel);
   const [interests, setInterests] = useState<string[]>(initialPrefs.interests);
@@ -56,11 +62,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   };
 
   const handleFinish = async (isGuest: boolean) => {
+    setError('');
     setSaving(true);
     try {
       await onComplete({
         displayName: displayName.trim() || (isGuest ? 'Guest Reader' : 'Scholar'),
-        email: email.trim() || 'guest@bibletron.app',
+        email: email.trim() || (isGuest ? 'guest@bibletron.app' : ''),
+        password: !isGuest && password ? password : undefined,
         isGuest,
         translation,
         readingLevel,
@@ -70,26 +78,67 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         dailyReminder,
         reminderTime,
       });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to complete sign up. Please try again.');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleAccountNext = () => {
+  const validateSignupFields = (): boolean => {
     setError('');
     if (!displayName.trim()) {
       setError('Please enter a display name or choose Continue as Guest.');
-      return;
+      return false;
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid email address.');
+      return false;
+    }
+    if (password && password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return false;
     }
     if (password && password !== confirmPassword) {
       setError('Passwords do not match.');
-      return;
+      return false;
+    }
+    if (email.trim() && !password) {
+      setError('Please enter a password (at least 6 characters) to sign in with your email later.');
+      return false;
     }
     if (!acceptedTerms) {
       setError('Please accept the privacy commitment to continue.');
+      return false;
+    }
+    return true;
+  };
+
+  const handleAccountNext = () => {
+    if (!validateSignupFields()) return;
+    setStep(3);
+  };
+
+  const handleSignUpNow = async () => {
+    if (!validateSignupFields()) return;
+    await handleFinish(false);
+  };
+
+  const handleSignInSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (!signInEmail.trim() || !signInPassword) {
+      setError('Please enter your email and password.');
       return;
     }
-    setStep(3);
+    setSaving(true);
+    try {
+      await onSignIn({ email: signInEmail.trim(), password: signInPassword });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Incorrect email or password.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -128,7 +177,70 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
         {/* Right Interactive Setup Panel */}
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
-          {step === 1 && (
+          {authMode === 'signin' && (
+            <form onSubmit={handleSignInSubmit} className="space-y-5">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4C5B53] dark:text-[#B8C8BE]">
+                <span>Member Sign In</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setAuthMode('signup');
+                    setStep(2);
+                  }}
+                  className="underline cursor-pointer"
+                >
+                  Need an account? Sign Up
+                </button>
+              </div>
+              <h2 className="text-2xl font-bold text-[#103B2D] dark:text-[#F6F1E6]">
+                Sign in to BIBLETRON
+              </h2>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1.5">Email</label>
+                  <input
+                    type="email"
+                    value={signInEmail}
+                    onChange={(e) => setSignInEmail(e.target.value)}
+                    placeholder="reader@example.com"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#103B2D]/20 dark:border-[#D5AD59]/25 bg-transparent text-sm focus:outline-none focus:border-[#D5AD59]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1.5">Password</label>
+                  <input
+                    type="password"
+                    value={signInPassword}
+                    onChange={(e) => setSignInPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#103B2D]/20 dark:border-[#D5AD59]/25 bg-transparent text-sm focus:outline-none focus:border-[#D5AD59]"
+                  />
+                </div>
+              </div>
+              {error && <p className="text-xs font-medium text-red-600 dark:text-red-300">{error}</p>}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleFinish(true)}
+                  disabled={saving}
+                  className="text-sm font-medium underline cursor-pointer"
+                >
+                  Continue as Guest
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-5 py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>{saving ? 'Signing In…' : 'Sign In'}</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {authMode === 'signup' && step === 1 && (
             <div className="space-y-6">
               <div className="text-xs font-medium text-[#4C5B53] dark:text-[#B8C8BE]">
                 Step 1 of 4 · Welcome
@@ -145,14 +257,25 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   onClick={() => setStep(2)}
                   className="px-5 py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold inline-flex items-center gap-2 hover:opacity-95 cursor-pointer"
                 >
-                  <span>Get Started</span>
+                  <UserPlus className="w-4 h-4" />
+                  <span>Sign Up / Get Started</span>
                   <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setAuthMode('signin');
+                  }}
+                  className="px-4 py-2.5 rounded-lg border border-[#103B2D]/25 dark:border-[#D5AD59]/35 text-sm font-semibold hover:bg-[#DCE8DF]/50 dark:hover:bg-[#09271E]/50 cursor-pointer"
+                >
+                  Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => handleFinish(true)}
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-lg border border-[#103B2D]/25 dark:border-[#D5AD59]/35 text-sm font-semibold hover:bg-[#DCE8DF]/50 dark:hover:bg-[#09271E]/50 cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg border border-[#103B2D]/25 dark:border-[#D5AD59]/35 text-sm font-semibold hover:bg-[#DCE8DF]/50 dark:hover:bg-[#09271E]/50 cursor-pointer"
                 >
                   Continue as Guest
                 </button>
@@ -160,16 +283,28 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             </div>
           )}
 
-          {step === 2 && (
+          {authMode === 'signup' && step === 2 && (
             <div className="space-y-5">
               <div className="flex items-center justify-between text-xs font-medium text-[#4C5B53] dark:text-[#B8C8BE]">
-                <span>Step 2 of 4 · Profile Setup</span>
-                <button type="button" onClick={() => handleFinish(true)} className="underline cursor-pointer">
-                  Skip as Guest
-                </button>
+                <span>Step 2 of 4 · Sign Up</span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('');
+                      setAuthMode('signin');
+                    }}
+                    className="underline cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                  <button type="button" onClick={() => handleFinish(true)} className="underline cursor-pointer">
+                    Skip as Guest
+                  </button>
+                </div>
               </div>
               <h2 className="text-2xl font-bold text-[#103B2D] dark:text-[#F6F1E6]">
-                Create your reading profile
+                Create your BIBLETRON account
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -184,7 +319,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1.5">Email (optional)</label>
+                  <label className="block text-xs font-semibold mb-1.5">Email</label>
                   <input
                     type="email"
                     value={email}
@@ -194,7 +329,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1.5">Password (optional)</label>
+                  <label className="block text-xs font-semibold mb-1.5">Password (6+ chars)</label>
                   <input
                     type="password"
                     value={password}
@@ -229,22 +364,33 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
               {error && <p className="text-xs font-medium text-red-600 dark:text-red-300">{error}</p>}
 
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <button type="button" onClick={() => setStep(1)} className="text-sm font-medium underline cursor-pointer">
                   Back
                 </button>
-                <button
-                  type="button"
-                  onClick={handleAccountNext}
-                  className="px-5 py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold cursor-pointer"
-                >
-                  Continue
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleAccountNext}
+                    disabled={saving}
+                    className="px-4 py-2.5 rounded-lg border border-[#103B2D]/25 dark:border-[#D5AD59]/35 text-sm font-semibold cursor-pointer"
+                  >
+                    Customize Preferences
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSignUpNow}
+                    disabled={saving}
+                    className="px-5 py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {saving ? 'Signing Up…' : 'Sign Up & Enter'}
+                  </button>
+                </div>
               </div>
             </div>
           )}
 
-          {step === 3 && (
+          {authMode === 'signup' && step === 3 && (
             <div className="space-y-5">
               <div className="text-xs font-medium text-[#4C5B53] dark:text-[#B8C8BE]">
                 Step 3 of 4 · Personalisation
@@ -312,7 +458,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             </div>
           )}
 
-          {step === 4 && (
+          {authMode === 'signup' && step === 4 && (
             <div className="space-y-5">
               <div className="text-xs font-medium text-[#4C5B53] dark:text-[#B8C8BE]">
                 Step 4 of 4 · Reading Preferences
@@ -393,6 +539,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 </div>
               </div>
 
+              {error && <p className="text-xs font-medium text-red-600 dark:text-red-300">{error}</p>}
+
               <div className="flex items-center justify-between pt-3">
                 <button type="button" onClick={() => setStep(3)} className="text-sm font-medium underline cursor-pointer">
                   Back
@@ -401,9 +549,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   type="button"
                   disabled={saving}
                   onClick={() => handleFinish(false)}
-                  className="px-6 py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold cursor-pointer"
+                  className="px-6 py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-sm font-semibold cursor-pointer disabled:opacity-50"
                 >
-                  {saving ? 'Preparing Library…' : 'Enter BIBLETRON'}
+                  {saving ? 'Signing In…' : 'Complete Sign Up & Enter'}
                 </button>
               </div>
             </div>

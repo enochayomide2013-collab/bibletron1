@@ -3,6 +3,7 @@ import {
   BookOpen,
   Download,
   Lock,
+  LogOut,
   NotebookPen,
   ShieldCheck,
   Trash2,
@@ -21,6 +22,7 @@ import {
 interface JournalFellowshipProfileAdminProps {
   mode: 'journal' | 'profile' | 'settings';
   state: AppStatePayload;
+  isSignedIn?: boolean;
   draftJournalVerse?: {
     title: string;
     content: string;
@@ -32,6 +34,7 @@ interface JournalFellowshipProfileAdminProps {
   onClearDraftJournal: () => void;
   onJournalChange: (entries: JournalEntry[]) => void;
   onUpdatePreferences: (patch: Record<string, unknown>) => Promise<void>;
+  onSignOut?: () => Promise<void>;
   onResetAccount: () => Promise<void>;
   onOpenReference: (ref: ScriptureReference) => void;
 }
@@ -39,10 +42,12 @@ interface JournalFellowshipProfileAdminProps {
 export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdminProps> = ({
   mode,
   state,
+  isSignedIn,
   draftJournalVerse,
   onClearDraftJournal,
   onJournalChange,
   onUpdatePreferences,
+  onSignOut,
   onResetAccount,
   onOpenReference,
 }) => {
@@ -259,20 +264,33 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
 
   if (mode === 'profile') {
     const gamesCompleted = Object.values(state.gameProgress).filter((g) => g.completed).length;
+    const memberSignedIn = isSignedIn ?? !state.user.isGuest;
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12 space-y-6">
         <div className="rounded-2xl border border-[#103B2D]/12 dark:border-[#D5AD59]/20 bg-[#FFFDF8] dark:bg-[#103B2D] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-semibold text-[#D5AD59]">
-              {state.user.isGuest ? 'Guest Profile' : 'Member Profile'} · {state.user.preferences.readingLevel} track
+              {memberSignedIn ? 'Signed In · Member Profile' : 'Guest Session'} · {state.user.preferences.readingLevel} track
             </div>
             <h1 className="mt-1 text-3xl font-bold">{state.user.displayName}</h1>
             <p className="text-xs text-[#4C5B53] dark:text-[#B8C8BE]">
               {state.user.email} · Preferred Translation: {state.user.preferences.translation}
             </p>
           </div>
-          <div className="text-xs text-[#4C5B53] dark:text-[#DCE8DF]">
-            Interests: {state.user.preferences.interests.join(' · ')}
+          <div className="flex flex-col sm:items-end gap-2">
+            <div className="text-xs text-[#4C5B53] dark:text-[#DCE8DF]">
+              Interests: {state.user.preferences.interests.join(' · ')}
+            </div>
+            {onSignOut && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="px-3.5 py-1.5 rounded-lg border border-[#103B2D]/20 dark:border-[#D5AD59]/30 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#DCE8DF]/50 dark:hover:bg-[#09271E]/60"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            )}
           </div>
         </div>
 
