@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { safeParseResponseJson } from '../utils/safeJson.ts';
+import { resilientFetch, safeParseResponseJson } from '../utils/safeJson.ts';
 import { BOOK_MAP } from '../data/bibleBooks.ts';
 import {
   AppStatePayload,
@@ -61,6 +61,8 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
 
   const [displayNameEdit, setDisplayNameEdit] = useState(state.user.displayName);
   const [savedNameMsg, setSavedNameMsg] = useState('');
+  const [journalError, setJournalError] = useState('');
+  const [settingsError, setSettingsError] = useState('');
 
   useEffect(() => {
     setDisplayNameEdit(state.user.displayName);
@@ -95,32 +97,48 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
     const handleSaveJournal = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!jTitle.trim() || !jContent.trim()) return;
-      const r = await fetch('/api/journal', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: jTitle.trim(),
-          content: jContent.trim(),
-          attachedVerse: jAttached,
-          tags: jTags
-            .split(',')
-            .map((t) => t.trim())
-            .filter(Boolean),
-          entryType: jType,
-        }),
-      });
-      const data = await safeParseResponseJson(r);
-      onJournalChange(data.journalEntries || []);
-      setJTitle('');
-      setJContent('');
-      setJTags('');
-      setJAttached(undefined);
+      setJournalError('');
+      try {
+        const r = await resilientFetch('/api/journal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: jTitle.trim(),
+            content: jContent.trim(),
+            attachedVerse: jAttached,
+            tags: jTags
+              .split(',')
+              .map((t) => t.trim())
+              .filter(Boolean),
+            entryType: jType,
+          }),
+        });
+        const data = await safeParseResponseJson(r);
+        if (!r.ok || !Array.isArray(data?.journalEntries)) {
+          throw new Error(data?.error || 'Could not save journal entry.');
+        }
+        onJournalChange(data.journalEntries);
+        setJTitle('');
+        setJContent('');
+        setJTags('');
+        setJAttached(undefined);
+      } catch (err: unknown) {
+        setJournalError(err instanceof Error ? err.message : 'Unable to save journal entry.');
+      }
     };
 
     const handleDeleteJournal = async (id: string) => {
-      const r = await fetch(`/api/journal/${id}`, { method: 'DELETE' });
-      const data = await safeParseResponseJson(r);
-      onJournalChange(data.journalEntries || []);
+      setJournalError('');
+      try {
+        const r = await resilientFetch(`/api/journal/${id}`, { method: 'DELETE' });
+        const data = await safeParseResponseJson(r);
+        if (!r.ok || !Array.isArray(data?.journalEntries)) {
+          throw new Error(data?.error || 'Could not delete journal entry.');
+        }
+        onJournalChange(data.journalEntries);
+      } catch (err: unknown) {
+        setJournalError(err instanceof Error ? err.message : 'Unable to delete journal entry.');
+      }
     };
 
     return (
@@ -186,6 +204,9 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
                 className="w-full px-3.5 py-2 rounded-lg border border-[#103B2D]/20 dark:border-[#D5AD59]/25 bg-transparent text-sm"
               />
             </div>
+            {journalError && (
+              <p className="text-xs text-red-600 dark:text-red-300">{journalError}</p>
+            )}
             <button
               type="submit"
               className="w-full py-2.5 rounded-lg bg-[#103B2D] text-[#F6F1E6] dark:bg-[#D5AD59] dark:text-[#09271E] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
@@ -319,15 +340,23 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
   if (mode === 'settings') {
     const prefs = state.user.preferences;
     const handleExport = async () => {
-      const r = await fetch('/api/user/export');
-      const data = await safeParseResponseJson(r);
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bibletron-export-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      setSettingsError('');
+      try {
+        const r = await resilientFetch('/api/user/export');
+        const data = await safeParseResponseJson(r);
+        if (!r.ok) {
+          throw new Error(data?.error || 'Could not export local study data.');
+        }
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bibletron-export-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err: unknown) {
+        setSettingsError(err instanceof Error ? err.message : 'Could not export study data.');
+      }
     };
 
     return (
@@ -431,6 +460,9 @@ export const JournalFellowshipProfileAdmin: React.FC<JournalFellowshipProfileAdm
               Reset Local Study Data
             </button>
           </div>
+          {settingsError && (
+            <p className="text-xs text-red-600 dark:text-red-300">{settingsError}</p>
+          )}
         </div>
       </div>
     );

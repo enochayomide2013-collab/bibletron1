@@ -29,9 +29,8 @@
       "meditationMinutes": 10
     },
     "lastRead": {
-      "bookId": "JHN",
-      "chapter": 3,
-      "verse": 16
+      "bookId": "REV",
+      "chapter": 22
     }
   },
   "completedChapters": [
@@ -761,9 +760,583 @@
   },
   "completedLessons": [],
   "generatedCourseLessons": {},
-  "dailyQuizzes": {},
+  "dailyQuizzes": {
+    "2026-12-09": {
+      "quizId": "daily_2026-12-09",
+      "date": "2026-12-09",
+      "status": "verified",
+      "source": "ai_verified",
+      "oldTestamentCount": 10,
+      "newTestamentCount": 10,
+      "verifiedAt": "2026-12-09T07:45:10.867Z",
+      "questions": [
+        {
+          "id": "ai_2026-12-09_1",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Patriarchs",
+          "prompt": "In Genesis 47:1, where did Joseph tell Pharaoh his father and brothers had settled after leaving Canaan?",
+          "options": [
+            "Goshen",
+            "Hebron",
+            "Beersheba",
+            "Bethel"
+          ],
+          "correctIndex": 0,
+          "explanation": "Joseph informed Pharaoh that his family and their livestock had arrived from Canaan and were in the land of Goshen.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "GEN",
+            "bookName": "Genesis",
+            "chapter": 47,
+            "verseStart": 1,
+            "label": "Genesis 47:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_13",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Gospels",
+          "prompt": "In Matthew 5:1, where did Jesus go when he saw the multitudes?",
+          "options": [
+            "Into a boat",
+            "Up onto the mountain",
+            "Into the synagogue",
+            "To the river"
+          ],
+          "correctIndex": 1,
+          "explanation": "Seeing the multitudes, Jesus went up onto the mountain, sat down, and his disciples came to him.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "MAT",
+            "bookName": "Matthew",
+            "chapter": 5,
+            "verseStart": 1,
+            "label": "Matthew 5:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_2",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Exodus",
+          "prompt": "Who was Jethro, the priest of Midian, in Exodus 18:1?",
+          "options": [
+            "Aaron's brother",
+            "Moses' father-in-law",
+            "Joshua's father",
+            "Pharaoh's advisor"
+          ],
+          "correctIndex": 1,
+          "explanation": "Exodus 18:1 identifies Jethro, the priest of Midian, as Moses' father-in-law.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "EXO",
+            "bookName": "Exodus",
+            "chapter": 18,
+            "verseStart": 1,
+            "label": "Exodus 18:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_14",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Gospels",
+          "prompt": "In Mark 14:1, how many days before the feast of the Passover did the chief priests and scribes seek to seize Jesus by deception?",
+          "options": [
+            "One day",
+            "Two days",
+            "Three days",
+            "Seven days"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mark 14:1 notes that it was two days before the feast of the Passover and the unleavened bread.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "MRK",
+            "bookName": "Mark",
+            "chapter": 14,
+            "verseStart": 1,
+            "label": "Mark 14:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_3",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Wilderness",
+          "prompt": "Which two tribes had a very great multitude of livestock and saw that the land of Jazer and Gilead was suitable for them?",
+          "options": [
+            "Judah and Benjamin",
+            "Reuben and Gad",
+            "Ephraim and Manasseh",
+            "Dan and Naphtali"
+          ],
+          "correctIndex": 1,
+          "explanation": "Numbers 32:1 states that the children of Reuben and the children of Gad had a very great multitude of livestock and saw the land of Jazer and Gilead.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "NUM",
+            "bookName": "Numbers",
+            "chapter": 32,
+            "verseStart": 1,
+            "label": "Numbers 32:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_15",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Gospels",
+          "prompt": "Which city did Jesus enter in Luke 7:1 after he finished speaking in the hearing of the people?",
+          "options": [
+            "Nazareth",
+            "Capernaum",
+            "Bethany",
+            "Jericho"
+          ],
+          "correctIndex": 1,
+          "explanation": "Luke 7:1 states that after Jesus finished speaking in the hearing of the people, he entered into Capernaum.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "LUK",
+            "bookName": "Luke",
+            "chapter": 7,
+            "verseStart": 1,
+            "label": "Luke 7:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_4",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Law",
+          "prompt": "According to Deuteronomy 25:1, what must judges do when men come to judgment in a controversy?",
+          "options": [
+            "Fine both parties equally",
+            "Justify the righteous and condemn the wicked",
+            "Send them to the priests",
+            "Cast lots to decide"
+          ],
+          "correctIndex": 1,
+          "explanation": "Deuteronomy 25:1 commands judges to justify the righteous and condemn the wicked.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "DEU",
+            "bookName": "Deuteronomy",
+            "chapter": 25,
+            "verseStart": 1,
+            "label": "Deuteronomy 25:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_16",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Gospels",
+          "prompt": "Where did Jesus go in John 8:1?",
+          "options": [
+            "To the Sea of Galilee",
+            "To the Mount of Olives",
+            "To Bethlehem",
+            "To Samaria"
+          ],
+          "correctIndex": 1,
+          "explanation": "John 8:1 simply records, 'but Jesus went to the Mount of Olives.'",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "JHN",
+            "bookName": "John",
+            "chapter": 8,
+            "verseStart": 1,
+            "label": "John 8:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_5",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Conquest",
+          "prompt": "Which tribes did Joshua call together in Joshua 22:1?",
+          "options": [
+            "Judah, Simeon, and Levi",
+            "Reubenites, Gadites, and the half-tribe of Manasseh",
+            "Issachar, Zebulun, and Asher",
+            "Benjamin and Ephraim"
+          ],
+          "correctIndex": 1,
+          "explanation": "In Joshua 22:1, Joshua called the Reubenites, the Gadites, and the half-tribe of Manasseh.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "JOS",
+            "bookName": "Joshua",
+            "chapter": 22,
+            "verseStart": 1,
+            "label": "Joshua 22:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_17",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Early Church",
+          "prompt": "In Acts 9:1, to whom did Saul go while breathing threats and slaughter against the disciples of the Lord?",
+          "options": [
+            "Pontius Pilate",
+            "The high priest",
+            "King Herod",
+            "The Roman centurion"
+          ],
+          "correctIndex": 1,
+          "explanation": "Acts 9:1 says Saul went to the high priest to ask for letters to the synagogues of Damascus.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "ACT",
+            "bookName": "Acts",
+            "chapter": 9,
+            "verseStart": 1,
+            "label": "Acts 9:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_6",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Judges",
+          "prompt": "Where did the congregation of Israel assemble as one man before Yahweh in Judges 20:1?",
+          "options": [
+            "Shiloh",
+            "Mizpah",
+            "Jericho",
+            "Gilgal"
+          ],
+          "correctIndex": 1,
+          "explanation": "Judges 20:1 records that the children of Israel assembled as one man to Yahweh at Mizpah.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "JDG",
+            "bookName": "Judges",
+            "chapter": 20,
+            "verseStart": 1,
+            "label": "Judges 20:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_18",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Epistles",
+          "prompt": "According to Romans 2:1, what do you do when you judge another while practicing the same things?",
+          "options": [
+            "You show wisdom",
+            "You condemn yourself",
+            "You gain authority",
+            "You fulfill the law"
+          ],
+          "correctIndex": 1,
+          "explanation": "Paul writes in Romans 2:1 that in judging another, you condemn yourself because you practice the same things.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "ROM",
+            "bookName": "Romans",
+            "chapter": 2,
+            "verseStart": 1,
+            "label": "Romans 2:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_7",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "History",
+          "prompt": "In Ruth 4:1, where did Boaz go and sit down to meet the near kinsman?",
+          "options": [
+            "At the threshing floor",
+            "At the city gate",
+            "In the temple",
+            "By the well"
+          ],
+          "correctIndex": 1,
+          "explanation": "Boaz went up to the gate and sat down there to wait for the near kinsman.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "RUT",
+            "bookName": "Ruth",
+            "chapter": 4,
+            "verseStart": 1,
+            "label": "Ruth 4:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_19",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Epistles",
+          "prompt": "In 1 Corinthians 3:1, how did Paul say he had to speak to the Corinthians?",
+          "options": [
+            "As to mature elders",
+            "As to fleshly, as to babies in Christ",
+            "As to prophets",
+            "As to unbelievers"
+          ],
+          "correctIndex": 1,
+          "explanation": "Paul told the Corinthians he could not speak to them as spiritual, but as to fleshly, as to babies in Christ.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "1CO",
+            "bookName": "1 Corinthians",
+            "chapter": 3,
+            "verseStart": 1,
+            "label": "1 Corinthians 3:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_8",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Kingdom",
+          "prompt": "To which tribe did Kish, a mighty man of valor in 1 Samuel 9:1, belong?",
+          "options": [
+            "Judah",
+            "Benjamin",
+            "Levi",
+            "Ephraim"
+          ],
+          "correctIndex": 1,
+          "explanation": "1 Samuel 9:1 introduces Kish as a man of Benjamin, a mighty man of valor.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "1SA",
+            "bookName": "1 Samuel",
+            "chapter": 9,
+            "verseStart": 1,
+            "label": "1 Samuel 9:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_20",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Epistles",
+          "prompt": "What did Paul say was unnecessary for him to write to the Corinthians about in 2 Corinthians 9:1?",
+          "options": [
+            "Speaking in tongues",
+            "The service to the saints",
+            "The resurrection",
+            "Church leadership"
+          ],
+          "correctIndex": 1,
+          "explanation": "In 2 Corinthians 9:1, Paul wrote that it was unnecessary for him to write to them concerning the service to the saints.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "2CO",
+            "bookName": "2 Corinthians",
+            "chapter": 9,
+            "verseStart": 1,
+            "label": "2 Corinthians 9:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_9",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Kingdom",
+          "prompt": "In 2 Samuel 2:1, to which city of Judah did Yahweh tell David to go up?",
+          "options": [
+            "Jerusalem",
+            "Hebron",
+            "Bethlehem",
+            "Ziklag"
+          ],
+          "correctIndex": 1,
+          "explanation": "When David inquired of Yahweh where he should go, Yahweh answered, 'To Hebron.'",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "2SA",
+            "bookName": "2 Samuel",
+            "chapter": 2,
+            "verseStart": 1,
+            "label": "2 Samuel 2:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_21",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Epistles",
+          "prompt": "According to Galatians 1:1, who raised Jesus Christ from the dead?",
+          "options": [
+            "The apostles",
+            "God the Father",
+            "The angels",
+            "The Holy Spirit"
+          ],
+          "correctIndex": 1,
+          "explanation": "Galatians 1:1 states that Paul is an apostle through Jesus Christ and God the Father, who raised him from the dead.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "GAL",
+            "bookName": "Galatians",
+            "chapter": 1,
+            "verseStart": 1,
+            "label": "Galatians 1:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_10",
+          "type": "multiple_choice",
+          "testament": "old",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Kingdom",
+          "prompt": "What happened to King David when he was old and stricken in years in 1 Kings 1:1?",
+          "options": [
+            "He lost his sight",
+            "He couldn't keep warm",
+            "He forgot his own name",
+            "He refused to eat"
+          ],
+          "correctIndex": 1,
+          "explanation": "1 Kings 1:1 states that King David was old and stricken in years, and though they covered him with clothes, he could not keep warm.",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "1KI",
+            "bookName": "1 Kings",
+            "chapter": 1,
+            "verseStart": 1,
+            "label": "1 Kings 1:1"
+          }
+        },
+        {
+          "id": "ai_2026-12-09_22",
+          "type": "multiple_choice",
+          "testament": "new",
+          "difficulty": "Intermediate",
+          "points": 10,
+          "topic": "Epistles",
+          "prompt": "In Ephesians 2:1, what was the spiritual state of the believers before they were made alive?",
+          "options": [
+            "Asleep in ignorance",
+            "Dead in transgressions and sins",
+            "Lost in the wilderness",
+            "Blind to the law"
+          ],
+          "correctIndex": 1,
+          "explanation": "Ephesians 2:1 reminds believers, 'You were made alive when you were dead in transgressions and sins.'",
+          "verified": true,
+          "scriptureReference": {
+            "bookId": "EPH",
+            "bookName": "Ephesians",
+            "chapter": 2,
+            "verseStart": 1,
+            "label": "Ephesians 2:1"
+          }
+        }
+      ]
+    }
+  },
   "completedMissions": [],
-  "conversations": [],
+  "conversations": [
+    {
+      "id": "conv_1796802575194",
+      "title": "Briefly explain John 3:16",
+      "messages": [
+        {
+          "id": "msg_1796802575194_u",
+          "role": "user",
+          "mode": "Explain",
+          "content": "Briefly explain John 3:16",
+          "references": [],
+          "followUpQuestions": [],
+          "createdAt": "2026-12-09T07:49:35.194Z"
+        },
+        {
+          "id": "msg_1796802575194_a",
+          "role": "assistant",
+          "mode": "Explain",
+          "engineMode": "online",
+          "engineLabel": "Online Mode · Full AI (Cloud)",
+          "content": "John 3:16 (KJV) states that God loved the world so much that He gave His only begotten Son, Jesus Christ, so that whoever believes in Him will not perish, but have everlasting life. It is widely considered a summary of the Christian gospel.",
+          "sections": {
+            "title": "God's Love and Eternal Life: John 3:16",
+            "simpleExplanation": "John 3:16 (KJV) states that God loved the world so much that He gave His only begotten Son, Jesus Christ, so that whoever believes in Him will not perish, but have everlasting life. It is widely considered a summary of the Christian gospel.",
+            "context": "This verse is part of a nighttime conversation between Jesus and Nicodemus, a Pharisee and member of the Jewish ruling council, recorded in the Gospel of John. Jesus was explaining to Nicodemus that entering the kingdom of God requires a spiritual rebirth—being 'born again'—which is made possible through faith in Him.",
+            "deeperUnderstanding": "In the KJV, the phrase 'so loved' translates a Greek word (houtos) that means both 'to such a degree' and 'in this manner,' pointing directly to the act of giving Jesus. 'Only begotten' highlights Jesus' unique status as the Son of God. Furthermore, 'believeth' in John's Gospel signifies more than intellectual agreement; it means placing active trust and reliance upon Jesus.",
+            "realLifeApplication": "This passage reminds believers that salvation is a gift rooted in God's initiative and love, rather than human achievement. In daily life, it encourages confidence in God's grace and motivates believers to reflect that same selfless love toward others.",
+            "perspectivesNote": "Christian traditions agree that John 3:16 teaches salvation through Christ, though they interpret the mechanics differently—for example, Reformed traditions emphasize God's sovereign election of believers, while Arminian and Wesleyan traditions emphasize human free will in responding to God's universal offer."
+          },
+          "references": [
+            {
+              "bookId": "JHN",
+              "bookName": "John",
+              "chapter": 3,
+              "verseStart": 16,
+              "label": "John 3:16"
+            },
+            {
+              "bookId": "JHN",
+              "bookName": "John",
+              "chapter": 3,
+              "verseStart": 1,
+              "label": "John 3:1"
+            },
+            {
+              "bookId": "ROM",
+              "bookName": "Romans",
+              "chapter": 5,
+              "verseStart": 8,
+              "label": "Romans 5:8"
+            }
+          ],
+          "followUpQuestions": [
+            "Who was Nicodemus, and why did he visit Jesus at night?",
+            "What does it mean to be 'born again' in John 3?",
+            "How does John 3:17 add to the meaning of John 3:16?"
+          ],
+          "createdAt": "2026-12-09T07:49:35.194Z"
+        }
+      ],
+      "updatedAt": "2026-12-09T07:49:35.194Z"
+    }
+  ],
   "fellowshipRooms": [
     {
       "id": "room_john",

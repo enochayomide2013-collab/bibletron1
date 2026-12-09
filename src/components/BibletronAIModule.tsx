@@ -30,7 +30,7 @@ import {
   saveDownloadedChapter,
   saveOfflineAIConversations,
 } from '../utils/offlineLibrary.ts';
-import { safeParseResponseJson } from '../utils/safeJson.ts';
+import { resilientFetch, safeParseResponseJson } from '../utils/safeJson.ts';
 
 interface PendingAIRequest {
   mode: AIMode;
@@ -249,7 +249,7 @@ export const BibletronAIModule: React.FC<BibletronAIModuleProps> = ({
     const onlineConvId = convIdOverride && !convIdOverride.startsWith('conv_off_') ? convIdOverride : undefined;
 
     try {
-      const resp = await fetch('/api/ai/chat', {
+      const resp = await resilientFetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -301,7 +301,7 @@ export const BibletronAIModule: React.FC<BibletronAIModuleProps> = ({
     setDownloadingChapter(true);
     setDlStatus('');
     try {
-      const r = await fetch(`/api/bible/${book.bookId}/${ch}?translation=${translation}`);
+      const r = await resilientFetch(`/api/bible/${book.bookId}/${ch}?translation=${translation}`);
       const d = await safeParseResponseJson(r);
       if (!r.ok || !Array.isArray(d.verses)) {
         throw new Error(d.error || 'Could not download chapter.');

@@ -11,7 +11,7 @@ import { ExplorerAcademyVideosModule } from './components/ExplorerAcademyVideosM
 import { BibleWorldModule } from './components/BibleWorldModule.tsx';
 import { BCModule } from './components/BCModule.tsx';
 import { JournalFellowshipProfileAdmin } from './components/JournalFellowshipProfileAdmin.tsx';
-import { safeParseResponseJson } from './utils/safeJson.ts';
+import { resilientFetch, safeParseResponseJson } from './utils/safeJson.ts';
 import {
   AIConversation,
   AIMode,
@@ -64,9 +64,9 @@ export default function App() {
   const hydrateState = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch('/api/state');
+      const r = await resilientFetch('/api/state');
       const data = await safeParseResponseJson<AppStatePayload>(r);
-      if (data && data.user) {
+      if (r.ok && data && data.user) {
         setState(data);
         setReaderTarget({
           bookId: data.user.lastRead.bookId || 'JHN',
@@ -251,13 +251,19 @@ export default function App() {
     if (patch.theme === 'light' || patch.theme === 'dark') {
       applyTheme(patch.theme);
     }
-    const r = await fetch('/api/user/preferences', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    });
-    const data = await safeParseResponseJson(r);
-    setState((prev) => (prev ? { ...prev, user: data.user } : prev));
+    try {
+      const r = await resilientFetch('/api/user/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      const data = await safeParseResponseJson(r);
+      if (r.ok && data?.user) {
+        setState((prev) => (prev ? { ...prev, user: data.user } : prev));
+      }
+    } catch {
+      // keep responsive local state if network temporarily drops
+    }
   };
 
   if (loading || !state) {
@@ -279,7 +285,7 @@ export default function App() {
         initialPrefs={state.user.preferences}
         onThemePreview={applyTheme}
         onSignIn={async ({ email, password }) => {
-          const r = await fetch('/api/auth/signin', {
+          const r = await resilientFetch('/api/auth/signin', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password }),
@@ -308,7 +314,7 @@ export default function App() {
         }}
         onComplete={async (payload) => {
           const themeChoice = payload.theme || 'light';
-          const r = await fetch('/api/user/onboarding', {
+          const r = await resilientFetch('/api/user/onboarding', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
@@ -395,38 +401,47 @@ export default function App() {
             onChangeTranslation={(t: TranslationId) => handleUpdatePreferences({ translation: t })}
             onChangeFontSize={(fontSize: number) => handleUpdatePreferences({ fontSize })}
             onToggleChapterComplete={async (bookId, chapter, completed) => {
-              const r = await fetch('/api/reading/progress', {
+              const r = await resilientFetch('/api/reading/progress', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ bookId, chapter, completed }),
               });
               const data = await safeParseResponseJson(r);
+              if (!r.ok || !Array.isArray(data?.completedChapters)) {
+                throw new Error(data?.error || 'Unable to save reading progress.');
+              }
               setState((prev) =>
                 prev
                   ? {
                       ...prev,
                       completedChapters: data.completedChapters,
-                      user: { ...prev.user, statistics: data.statistics },
+                      user: { ...prev.user, statistics: data.statistics || prev.user.statistics },
                     }
                   : prev
               );
             }}
             onToggleBookmark={async (verse) => {
-              const r = await fetch('/api/bookmarks', {
+              const r = await resilientFetch('/api/bookmarks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(verse),
               });
               const data = await safeParseResponseJson(r);
+              if (!r.ok || !Array.isArray(data?.bookmarks)) {
+                throw new Error(data?.error || 'Unable to update bookmark.');
+              }
               setState((prev) => (prev ? { ...prev, bookmarks: data.bookmarks } : prev));
             }}
             onToggleHighlight={async (bookId, chapter, verse, color) => {
-              const r = await fetch('/api/highlights', {
+              const r = await resilientFetch('/api/highlights', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ bookId, chapter, verse, color }),
               });
               const data = await safeParseResponseJson(r);
+              if (!r.ok || !Array.isArray(data?.highlights)) {
+                throw new Error(data?.error || 'Unable to update highlight.');
+              }
               setState((prev) => (prev ? { ...prev, highlights: data.highlights } : prev));
             }}
             onAskBibletron={handleAskBibletron}
@@ -508,19 +523,26 @@ export default function App() {
               setState((prev) => (prev ? { ...prev, savedPrayers } : prev))
             }
             onMeditationCompleted={async (record) => {
-              const r = await fetch('/api/meditation/complete', {
+              const r = await resilientFetch('/api/meditation/complete', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(record),
               });
               const data = await safeParseResponseJson(r);
+              if (!r.ok) {
+                throw new Error(data?.error || 'Unable to record meditation session.');
+              }
               setState((prev) =>
                 prev
                   ? {
                       ...prev,
-                      meditationHistory: data.meditationHistory,
-                      journalEntries: data.journalEntries,
-                      user: { ...prev.user, statistics: data.statistics },
+                      meditationHistory: Array.isArray(data.meditationHistory)
+                        ? data.meditationHistory
+                        : prev.meditationHistory,
+                      journalEntries: Array.isArray(data.journalEntries)
+                        ? data.journalEntries
+                        : prev.journalEntries,
+                      user: { ...prev.user, statistics: data.statistics || prev.user.statistics },
                     }
                   : prev
               );
@@ -564,12 +586,15 @@ export default function App() {
             completedLessons={state.completedLessons}
             initialVideoBookFilter={videoBookFilter}
             onCompleteLesson={async (lessonId, courseId) => {
-              const r = await fetch('/api/courses/complete-lesson', {
+              const r = await resilientFetch('/api/courses/complete-lesson', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ lessonId, courseId }),
               });
               const data = await safeParseResponseJson(r);
+              if (!r.ok) {
+                throw new Error(data?.error || 'Unable to update academy lesson.');
+              }
               setState((prev) =>
                 prev
                   ? {
@@ -603,7 +628,7 @@ export default function App() {
               )
             }
             onSaveBookmark={async (ref, text) => {
-              const r = await fetch('/api/bookmarks', {
+              const r = await resilientFetch('/api/bookmarks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -616,7 +641,9 @@ export default function App() {
                 }),
               });
               const data = await safeParseResponseJson(r);
-              setState((prev) => (prev ? { ...prev, bookmarks: data.bookmarks } : prev));
+              if (r.ok && Array.isArray(data?.bookmarks)) {
+                setState((prev) => (prev ? { ...prev, bookmarks: data.bookmarks } : prev));
+              }
             }}
             onSaveToJournal={(title, content, ref) =>
               handleSaveAIExplanationToJournal(title, content, ref)

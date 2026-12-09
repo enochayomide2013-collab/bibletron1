@@ -10,7 +10,7 @@ import {
   Volume2,
   Wind,
 } from 'lucide-react';
-import { safeParseResponseJson } from '../utils/safeJson.ts';
+import { resilientFetch, safeParseResponseJson } from '../utils/safeJson.ts';
 import {
   MeditationMode,
   MeditationSessionRecord,
@@ -176,7 +176,7 @@ export const PrayerMeditationModule: React.FC<PrayerMeditationModuleProps> = ({
     setPrayerError('');
     setPrayerSavedBanner('');
     try {
-      const r = await fetch('/api/prayers/generate', {
+      const r = await resilientFetch('/api/prayers/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -227,20 +227,36 @@ export const PrayerMeditationModule: React.FC<PrayerMeditationModuleProps> = ({
 
   const handleSavePrayer = async () => {
     if (!generatedPrayer) return;
-    const r = await fetch('/api/prayers', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(generatedPrayer),
-    });
-    const data = await safeParseResponseJson(r);
-    onPrayersChange(data.savedPrayers || []);
-    setPrayerSavedBanner('Saved privately to your Prayer Journal.');
+    setPrayerError('');
+    try {
+      const r = await resilientFetch('/api/prayers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(generatedPrayer),
+      });
+      const data = await safeParseResponseJson(r);
+      if (!r.ok || !Array.isArray(data?.savedPrayers)) {
+        throw new Error(data?.error || 'Could not save prayer right now.');
+      }
+      onPrayersChange(data.savedPrayers);
+      setPrayerSavedBanner('Saved privately to your Prayer Journal.');
+    } catch (err: unknown) {
+      setPrayerError(err instanceof Error ? err.message : 'Unable to save prayer right now.');
+    }
   };
 
   const handleDeletePrayer = async (id: string) => {
-    const r = await fetch(`/api/prayers/${id}`, { method: 'DELETE' });
-    const data = await safeParseResponseJson(r);
-    onPrayersChange(data.savedPrayers || []);
+    setPrayerError('');
+    try {
+      const r = await resilientFetch(`/api/prayers/${id}`, { method: 'DELETE' });
+      const data = await safeParseResponseJson(r);
+      if (!r.ok || !Array.isArray(data?.savedPrayers)) {
+        throw new Error(data?.error || 'Could not delete prayer right now.');
+      }
+      onPrayersChange(data.savedPrayers);
+    } catch (err: unknown) {
+      setPrayerError(err instanceof Error ? err.message : 'Unable to remove prayer right now.');
+    }
   };
 
   const speakText = (text: string) => {

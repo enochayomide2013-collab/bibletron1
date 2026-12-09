@@ -9,7 +9,7 @@ import {
   Trophy,
   XCircle,
 } from 'lucide-react';
-import { safeParseResponseJson } from '../utils/safeJson.ts';
+import { resilientFetch, safeParseResponseJson } from '../utils/safeJson.ts';
 import {
   QuizAttemptSummary,
   QuizQuestionClient,
@@ -59,7 +59,7 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
     }, 900);
 
     try {
-      const r = await fetch('/api/quiz/today');
+      const r = await resilientFetch('/api/quiz/today');
       const data = await safeParseResponseJson(r);
       if (!r.ok) {
         throw new Error(data?.error || `Unable to load Daily Bible Quiz (${r.status}).`);
@@ -95,7 +95,7 @@ export const DailyQuizModule: React.FC<DailyQuizModuleProps> = ({
     setSubmitting(true);
     setErrorMsg('');
     try {
-      const r = await fetch('/api/quiz/submit', {
+      const r = await resilientFetch('/api/quiz/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ answers }),

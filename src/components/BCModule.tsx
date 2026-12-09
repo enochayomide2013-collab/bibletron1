@@ -42,7 +42,7 @@ import {
   X,
 } from 'lucide-react';
 import { BIBLE_BOOKS, BOOK_MAP } from '../data/bibleBooks.ts';
-import { safeJsonParse, safeParseResponseJson } from '../utils/safeJson.ts';
+import { resilientFetch, safeJsonParse, safeParseResponseJson } from '../utils/safeJson.ts';
 import {
   BCCallSession,
   BCCategory,
@@ -253,9 +253,21 @@ export const BCModule: React.FC<BCModuleProps> = ({
     setTimeout(() => setStatusNotice(''), 3200);
   };
 
+  const refreshBCState = async () => {
+    try {
+      const r = await resilientFetch('/api/bc');
+      if (r.ok) {
+        const d = await safeParseResponseJson(r);
+        if (d?.bc) onBCChange(d.bc);
+      }
+    } catch {
+      // ignore offline refresh failure
+    }
+  };
+
   const loadAdminOverview = async (token: string) => {
     try {
-      const r = await fetch('/api/admin/overview', {
+      const r = await resilientFetch('/api/admin/overview', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (r.status === 401) {
@@ -288,7 +300,7 @@ export const BCModule: React.FC<BCModuleProps> = ({
     setAdminUnlocking(true);
     setAdminError('');
     try {
-      const r = await fetch('/api/admin/verify', {
+      const r = await resilientFetch('/api/admin/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: adminPasswordDraft }),
@@ -507,17 +519,26 @@ export const BCModule: React.FC<BCModuleProps> = ({
       replyToPreview: replyingTo ? replyingTo.text.slice(0, 80) : undefined,
     };
 
-    const r = await fetch(`/api/bc/conversations/${activeConversation.id}/messages`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await safeParseResponseJson(r);
-    if (data.bc) onBCChange(data.bc);
-    setMsgText('');
-    setAttachedRef(null);
-    setAttachedMedia(null);
-    setReplyingTo(null);
+    try {
+      const r = await resilientFetch(`/api/bc/conversations/${activeConversation.id}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await safeParseResponseJson(r);
+      if (!r.ok) {
+        if (r.status === 404) await refreshBCState();
+        flashNotice(data?.error || 'Could not send message.');
+        return;
+      }
+      if (data.bc) onBCChange(data.bc);
+      setMsgText('');
+      setAttachedRef(null);
+      setAttachedMedia(null);
+      setReplyingTo(null);
+    } catch (err: unknown) {
+      flashNotice(err instanceof Error ? err.message : 'Unable to send message right now.');
+    }
   };
 
   const handleToggleVoiceRecord = async () => {
@@ -588,46 +609,73 @@ export const BCModule: React.FC<BCModuleProps> = ({
 
   const handlePatchMessage = async (msgId: string, body: Record<string, unknown>) => {
     if (!activeConversation) return;
-    const r = await fetch(`/api/bc/conversations/${activeConversation.id}/messages/${msgId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...body, senderId: effectiveUserId, senderName: effectiveUserName }),
-    });
-    const d = await safeParseResponseJson(r);
-    if (d.bc) onBCChange(d.bc);
+    try {
+      const r = await resilientFetch(`/api/bc/conversations/${activeConversation.id}/messages/${msgId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, senderId: effectiveUserId, senderName: effectiveUserName }),
+      });
+      const d = await safeParseResponseJson(r);
+      if (!r.ok) {
+        if (r.status === 404) await refreshBCState();
+        flashNotice(d?.error || 'Could not update message.');
+        return;
+      }
+      if (d.bc) onBCChange(d.bc);
+    } catch (err: unknown) {
+      flashNotice(err instanceof Error ? err.message : 'Could not update message.');
+    }
   };
 
   const handleDeleteMessage = async (msgId: string) => {
     if (!activeConversation) return;
-    const r = await fetch(
-      `/api/bc/conversations/${activeConversation.id}/messages/${msgId}?senderId=${encodeURIComponent(effectiveUserId)}`,
-      {
-        method: 'DELETE',
+    try {
+      const r = await resilientFetch(
+        `/api/bc/conversations/${activeConversation.id}/messages/${msgId}?senderId=${encodeURIComponent(effectiveUserId)}`,
+        {
+          method: 'DELETE',
+        }
+      );
+      const d = await safeParseResponseJson(r);
+      if (!r.ok) {
+        if (r.status === 404) await refreshBCState();
+        flashNotice(d?.error || 'Could not remove message.');
+        return;
       }
-    );
-    const d = await safeParseResponseJson(r);
-    if (d.bc) onBCChange(d.bc);
+      if (d.bc) onBCChange(d.bc);
+    } catch (err: unknown) {
+      flashNotice(err instanceof Error ? err.message : 'Could not remove message.');
+    }
   };
 
   const handleForwardMessage = async (targetConvId: string) => {
     if (!forwardingMsg) return;
-    const r = await fetch(`/api/bc/conversations/${targetConvId}/messages`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        senderId: effectiveUserId,
-        senderName: effectiveUserName,
-        text: forwardingMsg.text,
-        type: forwardingMsg.type,
-        scriptureReference: forwardingMsg.scriptureReference,
-        scriptureVerseText: forwardingMsg.scriptureVerseText,
-        forwardedFrom: forwardingMsg.senderName,
-      }),
-    });
-    const d = await safeParseResponseJson(r);
-    if (d.bc) onBCChange(d.bc);
-    setForwardingMsg(null);
-    flashNotice('Message forwarded with attribution.');
+    try {
+      const r = await resilientFetch(`/api/bc/conversations/${targetConvId}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          senderId: effectiveUserId,
+          senderName: effectiveUserName,
+          text: forwardingMsg.text,
+          type: forwardingMsg.type,
+          scriptureReference: forwardingMsg.scriptureReference,
+          scriptureVerseText: forwardingMsg.scriptureVerseText,
+          forwardedFrom: forwardingMsg.senderName,
+        }),
+      });
+      const d = await safeParseResponseJson(r);
+      if (!r.ok) {
+        if (r.status === 404) await refreshBCState();
+        flashNotice(d?.error || 'Could not forward message.');
+        return;
+      }
+      if (d.bc) onBCChange(d.bc);
+      setForwardingMsg(null);
+      flashNotice('Message forwarded with attribution.');
+    } catch (err: unknown) {
+      flashNotice(err instanceof Error ? err.message : 'Could not forward message.');
+    }
   };
 
   const handleReportTarget = async (

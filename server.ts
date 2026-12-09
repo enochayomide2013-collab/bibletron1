@@ -1109,6 +1109,12 @@ async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
   app.use(express.json({ limit: '4mb' }));
+  app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    next();
+  });
 
   // Real-time WebSocket hub for BC (Bible Community)
   const bcWss = new WebSocketServer({ noServer: true });
@@ -3990,9 +3996,16 @@ Return a clear, engaging Bible study lesson with:
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
+    const indexHtmlPath = path.join(distPath, 'index.html');
     app.use(express.static(distPath));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    app.get('*', (req: Request, res: Response) => {
+      if (/\.[a-z0-9]{2,8}$/i.test(req.path)) {
+        return res.status(404).json({ error: `Asset not found: ${req.path}` });
+      }
+      if (!fs.existsSync(indexHtmlPath)) {
+        return res.status(503).send('BIBLETRON is building. Please refresh in a moment.');
+      }
+      return res.sendFile(indexHtmlPath);
     });
   }
 

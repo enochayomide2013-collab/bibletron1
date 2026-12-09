@@ -26,7 +26,7 @@ import {
   DISCOVERY_MISSIONS,
 } from '../data/bibleWorldData.ts';
 import { TIMELINE_PERIODS } from '../data/ecosystemData.ts';
-import { safeParseResponseJson } from '../utils/safeJson.ts';
+import { resilientFetch, safeParseResponseJson } from '../utils/safeJson.ts';
 import {
   BiblicalCharacter,
   BiblicalEvent,
@@ -151,7 +151,7 @@ export const BibleWorldModule: React.FC<BibleWorldModuleProps> = ({
     if (eventChallengeChoice === null) return;
     setSubmittingEvent(true);
     try {
-      const r = await fetch('/api/bible-world/events/complete', {
+      const r = await resilientFetch('/api/bible-world/events/complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -160,6 +160,9 @@ export const BibleWorldModule: React.FC<BibleWorldModuleProps> = ({
         }),
       });
       const data = await safeParseResponseJson(r);
+      if (!r.ok) {
+        throw new Error(data?.error || 'Could not evaluate event challenge.');
+      }
       setEventChallengeResult({
         passed: Boolean(data.passed),
         explanation: data.explanation || selectedEvent.challenge.explanation,
@@ -168,6 +171,12 @@ export const BibleWorldModule: React.FC<BibleWorldModuleProps> = ({
       if (Array.isArray(data.completedMissions)) {
         onMissionsUpdated(data.completedMissions);
       }
+    } catch (err: unknown) {
+      setEventChallengeResult({
+        passed: false,
+        explanation: err instanceof Error ? err.message : 'Unable to check answer right now.',
+        achievementTitle: null,
+      });
     } finally {
       setSubmittingEvent(false);
     }
@@ -176,7 +185,7 @@ export const BibleWorldModule: React.FC<BibleWorldModuleProps> = ({
   const handleSubmitMission = async () => {
     setSubmittingMission(true);
     try {
-      const r = await fetch('/api/bible-world/missions/complete', {
+      const r = await resilientFetch('/api/bible-world/missions/complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -185,10 +194,15 @@ export const BibleWorldModule: React.FC<BibleWorldModuleProps> = ({
         }),
       });
       const data = await safeParseResponseJson(r);
+      if (!r.ok) {
+        throw new Error(data?.error || 'Could not verify discovery mission.');
+      }
       setMissionResult(data);
       if (Array.isArray(data.completedMissions)) {
         onMissionsUpdated(data.completedMissions);
       }
+    } catch {
+      // keep existing UI ready for retry without throwing unhandled rejection
     } finally {
       setSubmittingMission(false);
     }
